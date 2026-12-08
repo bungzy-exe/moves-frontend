@@ -120,3 +120,127 @@
   -webkit-mask-repeat: no-repeat;
   -webkit-mask-size: contain;
 }
+
+.today__offline {
+  display: flex;
+  flex-direction: column;
+  gap: var(--moves-space-md);
+}
+
+.today__note {
+  margin: 0;
+  font-size: 15px;
+  line-height: 22px;
+  color: var(--moves-color-text-secondary);
+}
+
+.today__loading {
+  display: flex;
+  flex-direction: column;
+  gap: var(--moves-space-md);
+}
+
+.today__skeleton {
+  display: flex;
+  flex-direction: column;
+  gap: var(--moves-space-md);
+  padding: 20px var(--moves-space-2xl);
+  border-radius: 20px;
+  background: var(--moves-color-bg-surface);
+}
+
+.today__bone {
+  display: block;
+  height: 14px;
+  border-radius: 6px;
+  background: var(--moves-color-action-disabled-bg);
+  animation: today-pulse 1.4s ease-in-out infinite;
+}
+
+.today__bone--short {
+  width: 45%;
+  height: 14px;
+}
+
+.today__bone--title {
+  width: 70%;
+  height: 22px;
+}
+
+.today__bone--line {
+  width: 95%;
+  height: 8px;
+}
+
+.today__bone--mid {
+  width: 55%;
+}
+
+.today__bone--button {
+  width: 95%;
+  height: 52px;
+  border-radius: var(--moves-radius-full);
+}
+
+@keyframes today-pulse {
+  50% {
+    opacity: 0.55;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .today__bone {
+    animation: none;
+  }
+}
+
+.today__first-use {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--moves-space-lg);
+  padding: var(--moves-space-2xl);
+  border-radius: 20px;
+  background: var(--moves-color-bg-surface);
+}
+
+.today__first-title {
+  margin: 0;
+  font-size: 24px;
+  font-weight: 600;
+  line-height: 30px;
+  letter-spacing: -0.3px;
+  color: var(--moves-color-text-primary);
+}
+
+.today__first-body {
+  margin: 0;
+  font-size: 16px;
+  line-height: 24px;
+  color: var(--moves-color-text-secondary);
+}
+
+.today__first-actions {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--moves-space-md);
+}
+
+a.today__source {
+  width: 100%;
+  min-height: var(--moves-size-touch-min);
+  padding-left: 0;
+  padding-right: 0;
+  border: 0;
+  background: transparent;
+  font-family: inherit;
+  text-align: left;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+a.today__source:focus-visible {
+  outline: 2px solid var(--moves-color-border-focus);
+  outline-offset: 2px;
+}

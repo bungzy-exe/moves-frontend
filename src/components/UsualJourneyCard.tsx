@@ -1,10 +1,13 @@
+import { Link } from 'react-router'
 import type { UsualJourney } from '../api/usualJourneys'
+import chevronRight from '../assets/icon-chevron-right.svg'
 import clockIcon from '../assets/icon-clock.svg'
 import { modeInfo } from '../data/modes'
 import './UsualJourneyCard.css'
 
 type UsualJourneyCardProps = {
   journey: UsualJourney
+  href?: string
 }
 
 function totalDistance(journey: UsualJourney) {
@@ -13,7 +16,7 @@ function totalDistance(journey: UsualJourney) {
   return `${total.toLocaleString('en', { maximumFractionDigits: 1 })} km`
 }
 
-export default function UsualJourneyCard({ journey }: UsualJourneyCardProps) {
+export default function UsualJourneyCard({ journey, href }: UsualJourneyCardProps) {
   const details = [
     'Usual',
     journey.startTime,
@@ -21,8 +24,8 @@ export default function UsualJourneyCard({ journey }: UsualJourneyCardProps) {
     totalDistance(journey),
   ].filter(Boolean)
 
-  return (
-    <div className="usual-card">
+  const content = (
+    <>
       <img src={clockIcon} alt="" width={24} height={24} />
       <div className="usual-card__text">
         <p className="usual-card__title">
@@ -30,6 +33,17 @@ export default function UsualJourneyCard({ journey }: UsualJourneyCardProps) {
         </p>
         <p className="usual-card__detail">{details.join(' · ')}</p>
       </div>
-    </div>
+    </>
   )
+
+  if (href) {
+    return (
+      <Link className="usual-card usual-card--link" to={href}>
+        {content}
+        <img className="usual-card__chevron" src={chevronRight} alt="" width={20} height={20} />
+      </Link>
+    )
+  }
+
+  return <div className="usual-card">{content}</div>
 }

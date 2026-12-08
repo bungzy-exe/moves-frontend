@@ -1,6 +1,6 @@
-import { useEffect, useState } from 'react'
-import { useLocation, useNavigate } from 'react-router'
-import { getCurrentUser } from '../api/auth'
+import { useCallback, useEffect, useState } from 'react'
+import { Link, useLocation, useNavigate } from 'react-router'
+import { loadCurrentUser } from '../api/auth'
 import {
   answerUsualJourney,
   deleteJourney,
@@ -16,6 +16,8 @@ import { listUsualJourneys, type UsualJourney } from '../api/usualJourneys'
 import clockIcon from '../assets/icon-clock.svg'
 import plusWhiteIcon from '../assets/icon-plus-white.svg'
 import AnswerCard from '../components/AnswerCard'
+import CarReferenceSheet from '../components/CarReferenceSheet'
+import { MIN_CAR_REFERENCE_GRAMS } from '../data/methods'
 import AppBar from '../components/AppBar'
 import Banner from '../components/Banner'
 import Button from '../components/Button'
@@ -27,6 +29,8 @@ import TabBar from '../components/TabBar'
 import Toast from '../components/Toast'
 import UsualJourneyCard from '../components/UsualJourneyCard'
 import infoIcon from '../assets/icon-info.svg'
+import logoSymbol from '../assets/logo-symbol.svg'
+import plusIcon from '../assets/icon-plus.svg'
 import { formatKm, journeyDistance } from '../data/distance'
 import { carGrams, EMISSION_SOURCE, formatKg, journeyGrams } from '../data/emissions'
 import type { Day } from '../data/modes'
@@ -66,6 +70,8 @@ export default function TodayPage() {
   const [email, setEmail] = useState<string | null>(null)
   const [journeys, setJourneys] = useState<UsualJourney[] | null>(null)
   const [unreachable, setUnreachable] = useState(false)
+  const [dayLoaded, setDayLoaded] = useState(false)
+  const [showCarSheet, setShowCarSheet] = useState(false)
   const [now, setNow] = useState(() => new Date())
   const [recorded, setRecorded] = useState<Journey[]>([])
   const [noTravel, setNoTravelState] = useState(false)
@@ -81,13 +87,14 @@ export default function TodayPage() {
     return { message: state.toast, link: state.link }
   })
 
-  useEffect(() => {
-    getCurrentUser().then((user) => {
-      if (!user) {
+  const loadAll = useCallback(() => {
+    loadCurrentUser().then((result) => {
+      if (result.status === 'logged-out') {
         navigate('/login', { replace: true })
         return
       }
-      setEmail(user.email)
+      if (result.status === 'ok') setEmail(result.user.email)
+      else setUnreachable(true)
     })
     listUsualJourneys().then((result) => {
       if (result.status === 'ok') setJourneys(result.usualJourneys)
@@ -100,10 +107,28 @@ export default function TodayPage() {
       if (result.status === 'ok') {
         setRecorded(result.journeys)
         setNoTravelState(result.noTravel)
+        setDayLoaded(true)
       }
       if (result.status === 'unreachable') setUnreachable(true)
     })
   }, [navigate])
+
+  useEffect(() => {
+    let active = true
+    Promise.resolve().then(() => {
+      if (active) loadAll()
+    })
+    return () => {
+      active = false
+    }
+  }, [loadAll])
+
+  function retry() {
+    setUnreachable(false)
+    setJourneys(null)
+    setDayLoaded(false)
+    loadAll()
+  }
 
   useEffect(() => {
     if (!toast) return
@@ -153,10 +178,14 @@ export default function TodayPage() {
     const usual = (journeys ?? []).find((item) => item._id === journey.usualJourneyId)
     return usual?.legs.map((leg) => leg.mode) ?? []
   }
-  const distances = travelled.map(journeyDistance)
-  const recordedKm = distances.every((distance) => distance !== null)
-    ? distances.reduce<number>((sum, distance) => sum + (distance ?? 0), 0)
-    : null
+  const recordedKm = travelled
+    .map(journeyDistance)
+    .reduce<number>((sum, distance) => sum + (distance ?? 0), 0)
+  const notIncluded = travelled.filter((journey) => journeyGrams(journey.legs) === null).length
+  const lateEvening = now.getHours() >= 23
+  const loading = !unreachable && (journeys === null || !dayLoaded)
+  const firstUse =
+    !loading && !unreachable && (journeys ?? []).length === 0 && recorded.length === 0 && !noTravel
 
   async function handleAnswer(journey: UsualJourney, answer: UsualAnswer) {
     setSaving({ id: journey._id, answer })
@@ -261,16 +290,70 @@ export default function TodayPage() {
         </div>
 
         {unreachable && (
-          <Banner title="Couldn’t load your journeys" body="Check your connection and try again." />
+          <div className="today__offline">
+            <Banner
+              title="Can’t reach your journal"
+              body="Check your connection and try again. Nothing you saved is lost."
+            />
+            <div>
+              <Button variant="secondary" size="small" onClick={retry}>
+                Try again
+              </Button>
+            </div>
+            <p className="today__note">
+              Add journey stays open, but saving needs the journal to be reachable again.
+            </p>
+          </div>
         )}
 
+        {loading && (
+          <div className="today__loading" aria-busy="true" aria-label="Loading your day">
+            {[0, 1, 2].map((item) => (
+              <div key={item} className="today__skeleton" aria-hidden="true">
+                <span className="today__bone today__bone--short" />
+                <span className="today__bone today__bone--title" />
+                <span className="today__bone today__bone--line" />
+                <span className="today__bone today__bone--mid" />
+                <span className="today__bone today__bone--button" />
+              </div>
+            ))}
+          </div>
+        )}
+
+        {!unreachable && !loading && (
+          <>
         <MissingDaysBanner dates={missingDays} />
 
         {dayFailed && (
           <Banner title="Couldn’t save your day" body="Check your connection and try again." />
         )}
 
-        {(noTravel || (showNotRecorded && journeys !== null)) && (
+        {firstUse && (
+          <section className="today__first-use" aria-labelledby="first-use-title">
+            <img src={logoSymbol} alt="" width={52} height={52} />
+            <h2 className="today__first-title" id="first-use-title">
+              Set up your usual journey
+            </h2>
+            <p className="today__first-body">
+              Name the places you travel between and the journey you make most days. After that,
+              recording a normal day takes one tap.
+            </p>
+            <div className="today__first-actions">
+              <Button href="/setup">Set up usual journey</Button>
+              <Button variant="secondary" icon={plusIcon} href="/journeys/new">
+                Add a single journey instead
+              </Button>
+            </div>
+          </section>
+        )}
+        {firstUse && (
+          <p className="today__note">
+            You can also skip setup and add single journeys with + Add journey. Today stays “not
+            recorded” until you do.
+          </p>
+        )}
+
+        {!firstUse && (noTravel || (showNotRecorded && journeys !== null)) && (
           <DayStatusCard
             noTravel={noTravel}
             skippedCount={skippedByNoTravel}
@@ -304,12 +387,18 @@ export default function TodayPage() {
                 <AnswerCard
                   journey={journey}
                   saving={saving?.id === journey._id ? saving.answer : null}
+                  href={`/usual/${journey._id}?date=${toDateKey(now)}`}
                   onAsUsual={() => handleAnswer(journey, 'usual')}
                   onSomethingElse={() => navigate(`/journeys/new?usual=${journey._id}`)}
                   onSkip={() => handleAnswer(journey, 'skipped')}
                 />
               </div>
             ))}
+            {lateEvening && (
+              <p className="today__note">
+                Unanswered journeys aren’t included. After midnight they move to Days to record.
+              </p>
+            )}
           </section>
         )}
 
@@ -325,7 +414,11 @@ export default function TodayPage() {
               </span>
             </div>
             {laterToday.map((journey) => (
-              <UsualJourneyCard key={journey._id} journey={journey} />
+              <UsualJourneyCard
+                key={journey._id}
+                journey={journey}
+                href={`/usual/${journey._id}?date=${toDateKey(now)}`}
+              />
             ))}
           </section>
         )}
@@ -335,13 +428,21 @@ export default function TodayPage() {
             <div className="today__section-head">
               <h2 className="today__section-label" id="recorded-today">
                 Recorded · {travelled.length}
-                {recordedKm !== null && recordedKm > 0 && ` · ${formatKm(recordedKm)}`}
+                {recordedKm > 0 && ` · ${formatKm(recordedKm)}`}
               </h2>
               {countedKm > 0 && (
-                <span className="today__co2">about {formatKg(countedGrams)} CO₂e</span>
+                <span className="today__co2">
+                  {notIncluded > 0 ? 'at least' : 'about'} {formatKg(countedGrams)} CO₂e
+                </span>
               )}
             </div>
-            {percentLower >= 1 && <EmissionsCard percentLower={percentLower} />}
+            {countedKm > 0 && carGrams(countedKm) >= MIN_CAR_REFERENCE_GRAMS && (
+              <EmissionsCard
+                percentLower={percentLower}
+                partial={notIncluded > 0}
+                onInfo={() => setShowCarSheet(true)}
+              />
+            )}
             <ul className="today__recorded">
               {travelled.map((journey) => (
                 <li key={journey._id}>
@@ -349,14 +450,18 @@ export default function TodayPage() {
                 </li>
               ))}
             </ul>
-            <p className="today__source">
+            <Link className="today__source" to="/emissions">
               <span
                 className="today__source-icon"
                 aria-hidden="true"
                 style={{ maskImage: `url("${infoIcon}")`, WebkitMaskImage: `url("${infoIcon}")` }}
               />
-              Estimated · {EMISSION_SOURCE} · How we calculate emissions
-            </p>
+              {notIncluded > 0
+                ? `${notIncluded === 1 ? '1 journey' : `${notIncluded} journeys`} without a distance ${
+                    notIncluded === 1 ? 'isn’t' : 'aren’t'
+                  } included · How we calculate emissions`
+                : `Estimated · ${EMISSION_SOURCE} · How we calculate emissions`}
+            </Link>
           </section>
         ) : null}
         {skipped.length > 0 && (
@@ -373,7 +478,18 @@ export default function TodayPage() {
             </ul>
           </section>
         )}
+          </>
+        )}
       </main>
+
+      {showCarSheet && (
+        <CarReferenceSheet
+          distanceKm={countedKm}
+          grams={countedGrams}
+          partial={notIncluded > 0}
+          onClose={() => setShowCarSheet(false)}
+        />
+      )}
 
       {toast && (
         <Toast

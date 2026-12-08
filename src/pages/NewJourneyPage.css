@@ -189,3 +189,9 @@
   flex-wrap: wrap;
   gap: var(--moves-space-sm);
 }
+
+.new-journey__session {
+  display: flex;
+  flex-direction: column;
+  gap: var(--moves-space-md);
+}

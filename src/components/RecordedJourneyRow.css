@@ -81,3 +81,8 @@
   color: var(--moves-color-text-primary);
   white-space: nowrap;
 }
+
+.recorded-row__kg--missing {
+  font-weight: 400;
+  color: var(--moves-color-text-secondary);
+}

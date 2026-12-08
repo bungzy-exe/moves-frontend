@@ -1,0 +1,72 @@
+.usual-view__sub {
+  margin: 0;
+  font-size: 16px;
+  line-height: 22px;
+  color: var(--moves-color-text-secondary);
+}
+
+.usual-view__card {
+  display: flex;
+  flex-direction: column;
+  gap: var(--moves-space-lg);
+  padding: 20px;
+  border-radius: 20px;
+  background: var(--moves-color-bg-surface);
+}
+
+.usual-view__label {
+  margin: 0;
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 16px;
+  letter-spacing: 0.8px;
+  text-transform: uppercase;
+  color: var(--moves-color-text-secondary);
+}
+
+.usual-view__summary {
+  margin: 0;
+  font-size: 16px;
+  line-height: 22px;
+  color: var(--moves-color-text-primary);
+}
+
+.usual-view__actions {
+  display: flex;
+  flex-direction: column;
+  gap: var(--moves-space-sm);
+}
+
+.usual-view__choices {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--moves-space-md);
+}
+
+.usual-view__skip {
+  min-height: var(--moves-size-touch-min);
+  border: 0;
+  background: transparent;
+  font: inherit;
+  font-size: 16px;
+  font-weight: 500;
+  color: var(--moves-color-action-secondary-fg);
+  cursor: pointer;
+}
+
+.usual-view__skip:disabled {
+  color: var(--moves-color-action-disabled-fg);
+  cursor: default;
+}
+
+.usual-view__skip:focus-visible {
+  outline: 2px solid var(--moves-color-border-focus);
+  outline-offset: 2px;
+}
+
+.usual-view__footer {
+  margin: 0;
+  font-size: 16px;
+  line-height: 22px;
+  color: var(--moves-color-text-secondary);
+}

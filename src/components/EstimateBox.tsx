@@ -1,3 +1,4 @@
+import { Link } from 'react-router'
 import infoIcon from '../assets/icon-info.svg'
 import { EMISSION_SOURCE, formatKg } from '../data/emissions'
 import './EstimateBox.css'
@@ -14,14 +15,14 @@ export default function EstimateBox({ grams, note }: EstimateBoxProps) {
         <p className="estimate-box__total">Estimated: {formatKg(grams)} CO₂e</p>
       )}
       {note && <p className="estimate-box__note">{note}</p>}
-      <p className="estimate-box__source">
+      <Link className="estimate-box__source" to="/emissions">
         <span
           className="estimate-box__icon"
           aria-hidden="true"
           style={{ maskImage: `url("${infoIcon}")`, WebkitMaskImage: `url("${infoIcon}")` }}
         />
         {EMISSION_SOURCE} · How we calculate emissions
-      </p>
+      </Link>
     </section>
   )
 }

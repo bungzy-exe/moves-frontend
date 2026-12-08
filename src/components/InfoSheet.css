@@ -1,0 +1,100 @@
+.info-sheet__text {
+  margin: 0;
+  font-size: 15px;
+  line-height: 22px;
+  color: var(--moves-color-text-secondary);
+}
+
+.info-sheet__text--strong {
+  font-size: 16px;
+  color: var(--moves-color-text-primary);
+}
+
+.info-sheet__rows {
+  display: flex;
+  flex-direction: column;
+  gap: var(--moves-space-md);
+  margin: 0;
+  padding: 0 0 var(--moves-space-md);
+  border-bottom: 1px solid var(--moves-color-border-dashed);
+  list-style: none;
+}
+
+.info-sheet__row {
+  display: grid;
+  grid-template-columns: 24px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: var(--moves-space-md);
+}
+
+.info-sheet__row-title {
+  margin: 0;
+  font-size: 16px;
+  line-height: 22px;
+  color: var(--moves-color-text-primary);
+}
+
+.info-sheet__row-sub {
+  margin: 0;
+  font-size: 13px;
+  line-height: 18px;
+  color: var(--moves-color-text-secondary);
+}
+
+.info-sheet__value {
+  font-size: 16px;
+  font-weight: 500;
+  color: var(--moves-color-text-primary);
+}
+
+.info-sheet__total {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--moves-space-md);
+  margin: 0;
+  font-size: 16px;
+  font-weight: 500;
+  line-height: 22px;
+  color: var(--moves-color-text-primary);
+}
+
+.info-sheet__total--line {
+  padding-bottom: var(--moves-space-md);
+  border-bottom: 1px solid var(--moves-color-border-dashed);
+  font-weight: 400;
+}
+
+.info-sheet__warning {
+  display: grid;
+  grid-template-columns: 20px minmax(0, 1fr);
+  gap: var(--moves-space-sm);
+  margin: 0;
+  font-size: 14px;
+  line-height: 20px;
+  color: var(--moves-color-text-secondary);
+}
+
+.info-sheet__warning-icon {
+  width: 20px;
+  height: 20px;
+  margin-top: 1px;
+  background-color: currentColor;
+  mask: center / contain no-repeat;
+  -webkit-mask: center / contain no-repeat;
+}
+
+.info-sheet__link {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--moves-space-sm);
+  min-height: var(--moves-size-touch-min);
+  font-size: 16px;
+  font-weight: 500;
+  color: var(--moves-color-action-secondary-fg);
+  text-decoration: none;
+}
+
+.info-sheet__link:focus-visible {
+  outline: 2px solid var(--moves-color-border-focus);
+  outline-offset: 2px;
+}

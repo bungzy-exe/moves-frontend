@@ -1,5 +1,8 @@
-import chevronDown from '../assets/icon-chevron-down.svg'
+import { useState } from 'react'
 import { toDateKey } from '../api/journeys'
+import chevronDown from '../assets/icon-chevron-down.svg'
+import { relativeDayLabel } from '../data/days'
+import DateSheet from './DateSheet'
 import './TimeField.css'
 
 type DateFieldProps = {
@@ -7,55 +10,41 @@ type DateFieldProps = {
   label: string
   value: string
   onChange: (value: string) => void
-  days?: number
 }
 
-function dayOptions(count: number) {
-  const today = new Date()
-  const options: { value: string; label: string }[] = []
-  for (let back = 0; back < count; back += 1) {
-    const day = new Date(today.getFullYear(), today.getMonth(), today.getDate() - back)
-    const short = day.toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'short' })
-    let label = short
-    if (back === 0) label = `Today · ${short}`
-    if (back === 1) label = `Yesterday · ${short}`
-    options.push({ value: toDateKey(day), label })
-  }
-  return options
-}
-
-export default function DateField({ id, label, value, onChange, days = 7 }: DateFieldProps) {
-  const options = dayOptions(days)
-  if (value && !options.some((option) => option.value === value)) {
-    const [year, month, day] = value.split('-').map(Number)
-    const label = new Date(year, month - 1, day).toLocaleDateString('en-GB', {
-      weekday: 'short',
-      day: 'numeric',
-      month: 'short',
-    })
-    options.push({ value, label })
-  }
+export default function DateField({ id, label, value, onChange }: DateFieldProps) {
+  const [open, setOpen] = useState(false)
+  const [todayKey] = useState(() => toDateKey(new Date()))
 
   return (
     <div className="time-field">
-      <label className="time-field__label" htmlFor={id}>
+      <span className="time-field__label" id={`${id}-label`}>
         {label}
-      </label>
+      </span>
       <div className="time-field__control">
-        <select
+        <button
+          type="button"
           id={id}
-          className="time-field__select"
-          value={value}
-          onChange={(event) => onChange(event.target.value)}
+          className="time-field__select time-field__button"
+          aria-labelledby={`${id}-label ${id}`}
+          aria-haspopup="dialog"
+          onClick={() => setOpen(true)}
         >
-          {options.map((option) => (
-            <option key={option.value} value={option.value}>
-              {option.label}
-            </option>
-          ))}
-        </select>
+          {relativeDayLabel(value, todayKey)}
+        </button>
         <img className="time-field__chevron" src={chevronDown} alt="" width={20} height={20} />
       </div>
+      {open && (
+        <DateSheet
+          open
+          value={value}
+          onClose={() => setOpen(false)}
+          onDone={(picked) => {
+            setOpen(false)
+            if (picked !== value) onChange(picked)
+          }}
+        />
+      )}
     </div>
   )
 }

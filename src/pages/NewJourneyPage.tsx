@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
-import { useNavigate, useParams, useSearchParams } from 'react-router'
+import { useLocation, useNavigate, useParams, useSearchParams } from 'react-router'
 import closeIcon from '../assets/icon-close.svg'
 import infoIcon from '../assets/icon-info.svg'
 import EstimateBox from '../components/EstimateBox'
@@ -23,15 +23,29 @@ import DateField from '../components/DateField'
 import LegCard from '../components/LegCard'
 import LegSheet, { type LegDraft, type LegValues } from '../components/LegSheet'
 import PlaceField from '../components/PlaceField'
+import Toast from '../components/Toast'
+import { clearDraft, readDraft, saveDraft } from '../data/draft'
 import PlacePicker, { type PickedPlace } from '../components/PlacePicker'
 import TimeField from '../components/TimeField'
 import { formatKg, journeyGrams, legGrams } from '../data/emissions'
 import { DAYS, modeInfo, type Day } from '../data/modes'
+import { isPastDateKey } from '../data/days'
 import './NewJourneyPage.css'
 
 type JourneyLeg = LegValues & { key: number; fromUsual?: boolean }
 
 type SheetState = { index: number | null }
+
+type EditorDraft = {
+  date: string
+  startTime: string
+  repeat: boolean
+  repeatDays: Day[]
+  from: PickedPlace | null
+  to: PickedPlace | null
+  legs: JourneyLeg[]
+  reasons: string[]
+}
 
 let nextKey = 1
 
@@ -75,28 +89,42 @@ function placeHelper(picked: PickedPlace | null, savedAnyway = false) {
 
 export default function NewJourneyPage() {
   const navigate = useNavigate()
+  const location = useLocation()
   const [searchParams] = useSearchParams()
   const { id: editId } = useParams()
+  const draftPath = `${location.pathname}${location.search}`
+  const [restored] = useState(() => {
+    const draft = readDraft<EditorDraft>(draftPath)
+    if (!draft) return null
+    return { ...draft, legs: draft.legs.map((leg) => ({ ...leg, key: nextKey++ })) }
+  })
+  const [sessionEnded, setSessionEnded] = useState(false)
+  const [notice, setNotice] = useState<string | null>(() =>
+    restored && (location.state as { loggedInAgain?: boolean } | null)?.loggedInAgain
+      ? 'Logged in. Your journey is still here.'
+      : null,
+  )
   const isEdit = editId !== undefined
   const usualId = isEdit ? null : searchParams.get('usual')
   const isChange = usualId !== null
   const [confirmingDelete, setConfirmingDelete] = useState(false)
   const [deleteFailed, setDeleteFailed] = useState(false)
-  const [edited, setEdited] = useState(false)
+  const [edited, setEdited] = useState(restored !== null)
   const [date, setDate] = useState(() => {
+    if (restored) return restored.date
     const requested = searchParams.get('date')
     return requested && /^\d{4}-\d{2}-\d{2}$/.test(requested) ? requested : toDateKey(new Date())
   })
-  const [startTime, setStartTime] = useState(currentTimeRounded)
-  const [repeat, setRepeat] = useState(false)
-  const [repeatDays, setRepeatDays] = useState<Day[]>(() => [weekdayOf(date)])
+  const [startTime, setStartTime] = useState(() => restored?.startTime ?? currentTimeRounded())
+  const [repeat, setRepeat] = useState(restored?.repeat ?? false)
+  const [repeatDays, setRepeatDays] = useState<Day[]>(() => restored?.repeatDays ?? [weekdayOf(date)])
   const daysRef = useRef<HTMLDivElement>(null)
   const [places, setPlaces] = useState<Place[]>([])
-  const [from, setFrom] = useState<PickedPlace | null>(null)
-  const [to, setTo] = useState<PickedPlace | null>(null)
+  const [from, setFrom] = useState<PickedPlace | null>(restored?.from ?? null)
+  const [to, setTo] = useState<PickedPlace | null>(restored?.to ?? null)
   const [picking, setPicking] = useState<'from' | 'to' | null>(null)
-  const [legs, setLegs] = useState<JourneyLeg[]>([])
-  const [reasons, setReasons] = useState<string[]>([])
+  const [legs, setLegs] = useState<JourneyLeg[]>(restored?.legs ?? [])
+  const [reasons, setReasons] = useState<string[]>(restored?.reasons ?? [])
   const lastLegRef = useRef<HTMLLIElement>(null)
   const [sheet, setSheet] = useState<SheetState | null>(null)
   const [triedSave, setTriedSave] = useState(false)
@@ -123,14 +151,26 @@ export default function NewJourneyPage() {
   }
   const hasInput = isChange || isEdit ? edited : from !== null || to !== null || legs.length > 0
 
-  const leavePath = editId ? `/journeys/${editId}` : '/today'
+  const requestedDate = searchParams.get('date')
+  const pastDay = !isEdit && isPastDateKey(requestedDate) ? requestedDate : null
+  const homePath = pastDay ? `/days/${pastDay}` : '/today'
+  const leavePath = editId ? `/journeys/${editId}` : homePath
 
   function handleClose() {
     if (hasInput) setConfirmingDiscard(true)
     else navigate(leavePath)
   }
 
+  function goToLogin() {
+    saveDraft<EditorDraft>(draftPath, { date, startTime, repeat, repeatDays, from, to, legs, reasons })
+    navigate('/login', { state: { returnTo: draftPath } })
+  }
+
   async function handleSave() {
+    if (sessionEnded) {
+      goToLogin()
+      return
+    }
     setTriedSave(true)
     setSaveFailed(false)
     if (canRepeat && repeat && repeatDays.length === 0) {
@@ -180,6 +220,7 @@ export default function NewJourneyPage() {
     setSaving(false)
 
     if (result.status === 'ok') {
+      clearDraft()
       let toast = 'Journey added'
       if (isChange) toast = 'Saved. Your usual journey stays the same.'
       if (editId) {
@@ -187,28 +228,34 @@ export default function NewJourneyPage() {
         return
       }
       if (canRepeat && repeat) {
-        navigate('/today', {
+        navigate(homePath, {
           replace: true,
           state: { toast: 'Saved. Usual journey added.', link: '/me' },
         })
         return
       }
-      navigate('/today', { replace: true, state: { toast } })
+      navigate(homePath, { replace: true, state: { toast } })
       return
     }
     if (result.status === 'not-found') {
-      navigate('/today', { replace: true })
+      navigate(homePath, { replace: true })
       return
     }
     if (result.status === 'already-answered') {
-      navigate('/today', {
+      navigate(homePath, {
         replace: true,
-        state: { toast: 'This journey already has an answer for today.' },
+        state: {
+          toast: pastDay
+            ? 'This journey already has an answer for that day.'
+            : 'This journey already has an answer for today.',
+        },
       })
       return
     }
     if (result.status === 'logged-out') {
-      navigate('/login', { replace: true })
+      saveDraft<EditorDraft>(draftPath, { date, startTime, repeat, repeatDays, from, to, legs, reasons })
+      setSessionEnded(true)
+      window.scrollTo({ top: 0 })
       return
     }
     setSaveFailed(true)
@@ -327,7 +374,7 @@ export default function NewJourneyPage() {
   }, [navigate])
 
   useEffect(() => {
-    if (!usualId) return
+    if (!usualId || restored) return
     let active = true
     listUsualJourneys().then((result) => {
       if (!active || result.status !== 'ok') return
@@ -355,10 +402,10 @@ export default function NewJourneyPage() {
     return () => {
       active = false
     }
-  }, [usualId])
+  }, [usualId, restored])
 
   useEffect(() => {
-    if (!editId) return
+    if (!editId || restored) return
     let active = true
     getJourney(editId).then((result) => {
       if (!active) return
@@ -394,7 +441,19 @@ export default function NewJourneyPage() {
     return () => {
       active = false
     }
-  }, [editId, navigate])
+  }, [editId, navigate, restored])
+
+  useEffect(() => {
+    if (!restored) return
+    clearDraft()
+    window.history.replaceState({}, '')
+  }, [restored])
+
+  useEffect(() => {
+    if (!notice) return
+    const timer = setTimeout(() => setNotice(null), 5000)
+    return () => clearTimeout(timer)
+  }, [notice])
 
   function handlePick(picked: PickedPlace) {
     if (picking === 'from') setFrom(picked)
@@ -415,7 +474,7 @@ export default function NewJourneyPage() {
           <img src={closeIcon} alt="" width={24} height={24} />
         </button>
         <h1 className="new-journey__title">
-          {isEdit ? 'Edit journey' : isChange ? 'Change for today' : 'New journey'}
+          {isEdit ? 'Edit journey' : isChange ? `Change for ${pastDay ? 'that day' : 'today'}` : 'New journey'}
         </h1>
       </header>
 
@@ -443,11 +502,22 @@ export default function NewJourneyPage() {
           />
         )}
 
+        {sessionEnded && (
+          <div className="new-journey__session">
+            <Banner
+              title="Your session ended"
+              body="Log in again to keep going. We’ll keep what you entered where we can."
+            />
+            <div>
+              <Button variant="secondary" size="small" onClick={goToLogin}>
+                Log in again
+              </Button>
+            </div>
+          </div>
+        )}
+
         {saveFailed && (
-          <Banner
-            title="Couldn’t save your journey"
-            body="Check your connection and try again. What you entered is still here."
-          />
+          <Banner title="Couldn’t save" body="Nothing you entered is lost. Tap Save to try again." />
         )}
 
         <div className="new-journey__when">
@@ -690,6 +760,8 @@ export default function NewJourneyPage() {
           onConfirm={() => navigate(leavePath)}
         />
       )}
+
+      {notice && <Toast message={notice} />}
 
       {picking && (
         <PlacePicker

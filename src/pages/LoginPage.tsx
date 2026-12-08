@@ -1,5 +1,5 @@
 import { useState, type FormEvent } from 'react'
-import { Link, useNavigate } from 'react-router'
+import { Link, useLocation, useNavigate } from 'react-router'
 import { logIn } from '../api/auth'
 import BackButton from '../components/BackButton'
 import Banner from '../components/Banner'
@@ -12,7 +12,6 @@ type Problem = 'wrong-credentials' | 'unreachable' | null
 
 const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
 
-// LI-03: only empty or malformed fields are checked before sending.
 function validate(email: string, password: string): FieldErrors {
   const errors: FieldErrors = {}
   if (!EMAIL_PATTERN.test(email.trim())) errors.email = 'Enter your email.'
@@ -22,6 +21,7 @@ function validate(email: string, password: string): FieldErrors {
 
 export default function LoginPage() {
   const navigate = useNavigate()
+  const location = useLocation()
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
   const [errors, setErrors] = useState<FieldErrors>({})
@@ -30,7 +30,7 @@ export default function LoginPage() {
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
-    if (submitting) return // LI-05: taps are ignored while logging in.
+    if (submitting) return
 
     const newErrors = validate(email, password)
     setErrors(newErrors)
@@ -42,9 +42,13 @@ export default function LoginPage() {
     setSubmitting(false)
 
     if (result === 'ok') {
+      const returnTo = (location.state as { returnTo?: string } | null)?.returnTo
+      if (returnTo && returnTo.startsWith('/') && !returnTo.startsWith('//')) {
+        navigate(returnTo, { replace: true, state: { loggedInAgain: true } })
+        return
+      }
       navigate('/today', { replace: true })
     } else {
-      // LI-04 or LI-06. The typed values stay in the fields.
       setProblem(result)
     }
   }

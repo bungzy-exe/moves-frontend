@@ -1,4 +1,4 @@
-import { NavLink } from 'react-router'
+import { NavLink, useLocation } from 'react-router'
 import meIcon from '../assets/icon-tab-me.svg'
 import reflectIcon from '../assets/icon-tab-reflect.svg'
 import reviewIcon from '../assets/icon-tab-review.svg'
@@ -13,13 +13,21 @@ const TABS = [
 ]
 
 export default function TabBar() {
+  const { pathname } = useLocation()
+  const onDays = pathname === '/days' || pathname.startsWith('/days/')
+  const onInfo = pathname === '/emissions' || pathname === '/methods'
+
   return (
     <nav className="tab-bar" aria-label="Main">
       {TABS.map((tab) => (
         <NavLink
           key={tab.to}
           to={tab.to}
-          className={({ isActive }) => (isActive ? 'tab-bar__tab tab-bar__tab--active' : 'tab-bar__tab')}
+          className={({ isActive }) =>
+            isActive || (onDays && tab.to === '/today') || (onInfo && tab.to === '/me')
+              ? 'tab-bar__tab tab-bar__tab--active'
+              : 'tab-bar__tab'
+          }
         >
           <span
             className="tab-bar__icon"

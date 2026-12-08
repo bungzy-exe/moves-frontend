@@ -26,3 +26,17 @@
   line-height: 18px;
   color: var(--moves-color-text-secondary);
 }
+.usual-card--link {
+  color: inherit;
+  text-decoration: none;
+}
+
+.usual-card--link:focus-visible {
+  outline: 2px solid var(--moves-color-border-focus);
+  outline-offset: 2px;
+}
+
+.usual-card__chevron {
+  flex: none;
+  margin-left: auto;
+}

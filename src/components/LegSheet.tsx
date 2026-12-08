@@ -87,6 +87,10 @@ export default function LegSheet({
   const [duration, setDuration] = useState(initial.durationMin?.toString() ?? '')
   const [picking, setPicking] = useState<'from' | 'to' | null>(null)
   const [errors, setErrors] = useState<{ distance?: string; duration?: string }>({})
+  const askUnknown = wording === 'transport'
+  const [unknown, setUnknown] = useState(
+    askUnknown && initial.mode !== null && initial.distanceKm === null,
+  )
 
   const ready = mode !== null && (sameAsJourney || (fromName.trim() !== '' && toName.trim() !== ''))
 
@@ -94,8 +98,14 @@ export default function LegSheet({
     if (!mode) return
     const distanceKm = readNumber(distance)
     const durationMin = readNumber(duration)
+    let distanceError: string | undefined
+    if (!unknown && (distanceKm === 'invalid' || (distanceKm ?? 0) > 2000)) {
+      distanceError = 'Enter a distance in km, like 31.'
+    } else if (askUnknown && !unknown && distanceKm === null) {
+      distanceError = 'Enter the kilometres, or tick Distance unknown.'
+    }
     const newErrors = {
-      distance: distanceKm === 'invalid' || (distanceKm ?? 0) > 2000 ? 'Enter a distance in km, like 31.' : undefined,
+      distance: distanceError,
       duration: durationMin === 'invalid' || (durationMin ?? 0) > 1440 ? 'Enter minutes, like 52.' : undefined,
     }
     setErrors(newErrors)
@@ -106,7 +116,7 @@ export default function LegSheet({
       sameAsJourney,
       fromName: sameAsJourney ? '' : fromName.trim(),
       toName: sameAsJourney ? '' : toName.trim(),
-      distanceKm: distanceKm === 'invalid' ? null : distanceKm,
+      distanceKm: unknown || distanceKm === 'invalid' ? null : distanceKm,
       durationMin: durationMin === 'invalid' || durationMin === null ? null : Math.round(durationMin),
     })
   }
@@ -204,8 +214,12 @@ export default function LegSheet({
           inputMode="decimal"
           suffix="km"
           error={errors.distance}
-          value={distance}
-          onChange={setDistance}
+          value={unknown ? '' : distance}
+          readOnly={unknown}
+          onChange={(value) => {
+            setDistance(value)
+            if (errors.distance) setErrors({ ...errors, distance: undefined })
+          }}
         />
         <TextField
           id="leg-duration"
@@ -217,10 +231,33 @@ export default function LegSheet({
           onChange={setDuration}
         />
       </div>
-      <p className="leg-sheet__hint">Optional. Add them if you know them.</p>
+      {askUnknown ? (
+        <>
+          <label className="leg-sheet__check">
+            <input
+              type="checkbox"
+              className="leg-sheet__checkbox"
+              checked={unknown}
+              onChange={(event) => {
+                setUnknown(event.target.checked)
+                setErrors({ ...errors, distance: undefined })
+              }}
+            />
+            Distance unknown
+          </label>
+          {unknown && (
+            <p className="leg-sheet__hint">
+              Without a distance this transport can’t be included. It will show as “not included”,
+              never 0.
+            </p>
+          )}
+        </>
+      ) : (
+        <p className="leg-sheet__hint">Optional. Add them if you know them.</p>
+      )}
 
       {wording === 'transport' && mode !== null && (
-        <p className="leg-sheet__co2">{co2Line(mode, readNumber(distance))}</p>
+        <p className="leg-sheet__co2">{co2Line(mode, unknown ? null : readNumber(distance))}</p>
       )}
 
       <div className="leg-sheet__actions">

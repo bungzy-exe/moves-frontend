@@ -24,7 +24,7 @@ export default function MissingDaysBanner({ dates }: MissingDaysBannerProps) {
       : `${dates.length} days aren’t recorded yet`
 
   return (
-    <Link className="missing-days" to={`/journeys/new?date=${dates[0]}`}>
+    <Link className="missing-days" to={dates.length === 1 ? `/days/${dates[0]}` : '/days'}>
       <span
         className="missing-days__icon"
         aria-hidden="true"

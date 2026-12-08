@@ -6,8 +6,11 @@ import infoIcon from '../assets/icon-info.svg'
 import trashIcon from '../assets/icon-trash.svg'
 import Banner from '../components/Banner'
 import Button from '../components/Button'
+import CalculationSheet from '../components/CalculationSheet'
 import ConfirmDialog from '../components/ConfirmDialog'
 import Toast from '../components/Toast'
+import { dayPath } from '../data/days'
+import { addMinutes, formatNumber, legCo2Line, legStartTimes, MODE_COLORS, ZERO_MODES } from '../data/legs'
 import { journeyDistance } from '../data/distance'
 import {
   carGrams,
@@ -23,21 +26,7 @@ import './JourneyDetailsPage.css'
 
 type SavedLeg = Journey['legs'][number]
 
-const MODE_COLORS: Record<Mode, string> = {
-  walk: '#c5c9c3',
-  bike: '#9fbf4a',
-  bus: '#f0954a',
-  train: '#8fb4ea',
-  tram: '#7d6bc6',
-  car: '#202e48',
-}
-
-const ZERO_MODES: Mode[] = ['walk', 'bike']
 const SHARED_MODES: Mode[] = ['bus', 'train', 'tram']
-
-function formatNumber(value: number, digits = 1) {
-  return value.toLocaleString('en-GB', { maximumFractionDigits: digits })
-}
 
 function shortDate(value: string) {
   const [year, month, day] = value.split('-').map(Number)
@@ -46,12 +35,6 @@ function shortDate(value: string) {
     day: 'numeric',
     month: 'short',
   })
-}
-
-function addMinutes(time: string, minutes: number) {
-  const [hours, mins] = time.split(':').map(Number)
-  const total = (hours * 60 + mins + minutes) % (24 * 60)
-  return `${String(Math.floor(total / 60)).padStart(2, '0')}:${String(total % 60).padStart(2, '0')}`
 }
 
 function joinWords(words: string[]) {
@@ -63,9 +46,13 @@ function capitalise(text: string) {
   return text.charAt(0).toUpperCase() + text.slice(1)
 }
 
+function dayWord(journey: Journey) {
+  return dayPath(journey.date) === '/today' ? 'today' : 'that day'
+}
+
 function sourceSuffix(journey: Journey) {
   if (journey.source === 'usual') return 'usual journey, recorded as usual'
-  if (journey.source === 'changed') return 'usual journey, changed for today'
+  if (journey.source === 'changed') return `usual journey, changed for ${dayWord(journey)}`
   return 'added'
 }
 
@@ -83,17 +70,6 @@ function comparisonSubtitle(legs: SavedLeg[]) {
   return parts.join(' ')
 }
 
-function legCo2Line(leg: SavedLeg) {
-  if (leg.mode === 'walk') return '0 kg CO₂e · walking counts as 0'
-  if (leg.mode === 'bike') return '0 kg CO₂e · cycling counts as 0'
-  const grams = legGrams(leg)
-  if (grams === null || leg.distanceKm === null) return 'CO₂e not included · no distance'
-  const provisional = PROVISIONAL_MODES.includes(leg.mode) ? ' (provisional)' : ''
-  return `${formatKg(grams)} CO₂e · ${formatNumber(leg.distanceKm)} km × ${formatNumber(
-    GRAMS_PER_KM[leg.mode],
-  )} g${provisional}`
-}
-
 function legSourceLine(leg: SavedLeg, journey: Journey) {
   const parts: string[] = []
   if (leg.distanceSource === 'entered') parts.push('Entered by you')
@@ -107,16 +83,6 @@ function legSourceLine(leg: SavedLeg, journey: Journey) {
   return parts.join(' · ')
 }
 
-function legStartTimes(journey: Journey) {
-  const starts: (string | null)[] = []
-  let elapsed: number | null = 0
-  for (const leg of journey.legs) {
-    starts.push(journey.startTime && elapsed !== null ? addMinutes(journey.startTime, elapsed) : null)
-    elapsed = elapsed !== null && leg.durationMin !== null ? elapsed + leg.durationMin : null
-  }
-  return starts
-}
-
 export default function JourneyDetailsPage() {
   const { id } = useParams()
   const navigate = useNavigate()
@@ -125,6 +91,7 @@ export default function JourneyDetailsPage() {
   const [failed, setFailed] = useState(false)
   const [confirmingDelete, setConfirmingDelete] = useState(false)
   const [deleteFailed, setDeleteFailed] = useState(false)
+  const [showCalculation, setShowCalculation] = useState(false)
   const [toast, setToast] = useState<string | null>(
     () => (location.state as { toast?: string } | null)?.toast ?? null,
   )
@@ -157,7 +124,10 @@ export default function JourneyDetailsPage() {
     setDeleteFailed(false)
     const result = await deleteJourney(id)
     if (result === 'ok' || result === 'not-found') {
-      navigate('/today', { replace: true, state: { toast: 'Journey deleted', restoreId: id } })
+      navigate(journey ? dayPath(journey.date) : '/today', {
+        replace: true,
+        state: { toast: 'Journey deleted', restoreId: id },
+      })
       return
     }
     if (result === 'logged-out') {
@@ -172,8 +142,8 @@ export default function JourneyDetailsPage() {
       <button
         type="button"
         className="journey-details__back"
-        aria-label="Back to Today"
-        onClick={() => navigate('/today')}
+        aria-label={journey && dayPath(journey.date) !== '/today' ? 'Back to this day' : 'Back to Today'}
+        onClick={() => navigate(journey ? dayPath(journey.date) : '/today')}
       >
         <img src={chevronLeft} alt="" width={24} height={24} />
       </button>
@@ -207,7 +177,7 @@ export default function JourneyDetailsPage() {
       ? addMinutes(journey.startTime, totalMinutes)
       : null
 
-  const legStarts = legStartTimes(journey)
+  const legStarts = legStartTimes(journey.startTime, journey.legs)
 
   let sourceText = `Estimated · ${EMISSION_SOURCE} · How we calculate emissions`
   if (grams === null) sourceText = 'No distance, so no estimate · How we calculate emissions'
@@ -286,16 +256,23 @@ export default function JourneyDetailsPage() {
                 Compared with driving the same {formatNumber(distance)} km in a combustion engine car.
               </p>
             </div>
-            <span
-              className="journey-details__icon"
-              aria-hidden="true"
-              style={{ maskImage: `url("${infoIcon}")`, WebkitMaskImage: `url("${infoIcon}")` }}
-            />
+            <button
+              type="button"
+              className="journey-details__compare-info"
+              aria-label="How we calculate emissions"
+              onClick={() => setShowCalculation(true)}
+            >
+              <span
+                className="journey-details__icon"
+                aria-hidden="true"
+                style={{ maskImage: `url("${infoIcon}")`, WebkitMaskImage: `url("${infoIcon}")` }}
+              />
+            </button>
           </section>
         )}
 
         {journey.source === 'changed' && (
-          <p className="journey-details__note">Changed for today. Your usual journey stays the same.</p>
+          <p className="journey-details__note">Changed for {dayWord(journey)}. Your usual journey stays the same.</p>
         )}
         {journey.source === 'usual' && (
           <p className="journey-details__note">Your usual journey, recorded as usual.</p>
@@ -390,14 +367,14 @@ export default function JourneyDetailsPage() {
           </div>
         </section>
 
-        <p className="journey-details__source">
+        <button type="button" className="journey-details__source" onClick={() => setShowCalculation(true)}>
           <span
             className="journey-details__icon journey-details__icon--small"
             aria-hidden="true"
             style={{ maskImage: `url("${infoIcon}")`, WebkitMaskImage: `url("${infoIcon}")` }}
           />
           <span>{sourceText}</span>
-        </p>
+        </button>
 
         <div className="journey-details__actions">
           <Button variant="secondary" href={`/journeys/${journey._id}/edit`}>
@@ -430,6 +407,9 @@ export default function JourneyDetailsPage() {
           onCancel={() => setConfirmingDelete(false)}
           onConfirm={handleDelete}
         />
+      )}
+      {showCalculation && (
+        <CalculationSheet legs={journey.legs} onClose={() => setShowCalculation(false)} />
       )}
     </main>
   )

@@ -47,3 +47,6 @@
   right: var(--moves-space-md);
   pointer-events: none;
 }
+.time-field__button {
+  text-align: left;
+}

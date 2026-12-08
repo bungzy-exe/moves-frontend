@@ -1,0 +1,94 @@
+.date-sheet__month {
+  display: grid;
+  grid-template-columns: var(--moves-size-touch-min) 1fr var(--moves-size-touch-min);
+  align-items: center;
+  margin: 0 -10px;
+}
+
+.date-sheet__title {
+  margin: 0;
+  font-size: 20px;
+  font-weight: 500;
+  line-height: 26px;
+  text-align: center;
+  color: var(--moves-color-text-primary);
+}
+
+.date-sheet__nav {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: var(--moves-size-touch-min);
+  height: var(--moves-size-touch-min);
+  border: 0;
+  border-radius: var(--moves-radius-full);
+  background: transparent;
+  cursor: pointer;
+}
+
+.date-sheet__nav:disabled {
+  opacity: 0.3;
+  cursor: default;
+}
+
+.date-sheet__grid {
+  display: flex;
+  flex-direction: column;
+  gap: var(--moves-space-xs);
+}
+
+.date-sheet__row {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  justify-items: center;
+}
+
+.date-sheet__weekday {
+  padding-bottom: var(--moves-space-sm);
+  font-size: 13px;
+  line-height: 18px;
+  text-decoration: none;
+  color: var(--moves-color-text-secondary);
+}
+
+.date-sheet__day {
+  width: var(--moves-size-touch-min);
+  height: var(--moves-size-touch-min);
+  border: 0;
+  border-radius: var(--moves-radius-full);
+  background: transparent;
+  font: inherit;
+  font-size: 18px;
+  line-height: 24px;
+  color: var(--moves-color-text-primary);
+  cursor: pointer;
+}
+
+.date-sheet__day:hover:not(:disabled) {
+  background: var(--moves-color-bg-surface);
+}
+
+.date-sheet__day--selected,
+.date-sheet__day--selected:hover:not(:disabled) {
+  background: var(--moves-color-action-primary-bg);
+  font-weight: 500;
+  color: var(--moves-color-action-primary-fg);
+}
+
+.date-sheet__day:disabled {
+  color: var(--moves-color-action-disabled-fg);
+  cursor: default;
+}
+
+.date-sheet__day:focus-visible,
+.date-sheet__nav:focus-visible {
+  outline: 2px solid var(--moves-color-border-focus);
+  outline-offset: 2px;
+}
+
+.date-sheet__selected {
+  margin: 0;
+  font-size: 15px;
+  line-height: 20px;
+  color: var(--moves-color-text-secondary);
+}

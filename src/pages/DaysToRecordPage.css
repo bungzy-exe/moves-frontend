@@ -1,0 +1,130 @@
+.days-to-record {
+  min-height: 100dvh;
+  max-width: 480px;
+  margin: 0 auto;
+  padding-bottom: 104px;
+  background: var(--moves-color-bg-canvas);
+}
+
+.days-to-record__bar {
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+  height: 56px;
+  padding: 0 var(--moves-space-sm);
+}
+
+.days-to-record__back {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: var(--moves-size-touch-min);
+  height: var(--moves-size-touch-min);
+  border: 0;
+  border-radius: var(--moves-radius-full);
+  background: transparent;
+  cursor: pointer;
+}
+
+.days-to-record__back:focus-visible,
+.days-to-record__day:focus-visible {
+  outline: 2px solid var(--moves-color-border-focus);
+  outline-offset: 2px;
+}
+
+.days-to-record__heading {
+  margin: 0;
+  font-size: 20px;
+  font-weight: 500;
+  line-height: 26px;
+  color: var(--moves-color-text-primary);
+}
+
+.days-to-record__content {
+  display: flex;
+  flex-direction: column;
+  gap: var(--moves-space-lg);
+  padding: var(--moves-space-sm) var(--moves-space-lg) var(--moves-space-2xl);
+}
+
+.days-to-record__count {
+  margin: 0;
+  font-size: 15px;
+  font-weight: 500;
+  line-height: 20px;
+  color: var(--moves-color-text-primary);
+}
+
+.days-to-record__list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--moves-space-md);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.days-to-record__day {
+  display: grid;
+  grid-template-columns: 24px minmax(0, 1fr) 20px;
+  align-items: center;
+  gap: var(--moves-space-md);
+  padding: var(--moves-space-md) var(--moves-space-lg);
+  border: 1.5px dashed var(--moves-color-border-dashed);
+  border-radius: var(--moves-radius-md);
+  color: var(--moves-color-text-primary);
+  text-decoration: none;
+}
+
+.days-to-record__day > img:first-child {
+  opacity: 0.75;
+}
+
+.days-to-record__text {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.days-to-record__date {
+  font-size: 17px;
+  font-weight: 500;
+  line-height: 22px;
+}
+
+.days-to-record__detail {
+  font-size: 15px;
+  line-height: 20px;
+  color: var(--moves-color-text-secondary);
+}
+
+.days-to-record__note {
+  margin: 0;
+  font-size: 16px;
+  line-height: 22px;
+  color: var(--moves-color-text-primary);
+}
+
+.days-to-record__empty {
+  display: flex;
+  flex-direction: column;
+  gap: var(--moves-space-md);
+  padding-top: var(--moves-space-lg);
+}
+
+.days-to-record__empty-title {
+  margin: 0;
+  font-size: 28px;
+  font-weight: 600;
+  line-height: 34px;
+  letter-spacing: -0.5px;
+  color: var(--moves-color-text-primary);
+}
+
+.days-to-record__empty-body {
+  margin: 0 0 var(--moves-space-sm);
+  font-size: 16px;
+  line-height: 22px;
+  color: var(--moves-color-text-secondary);
+}

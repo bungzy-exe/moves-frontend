@@ -45,6 +45,7 @@ export type UsualJourney = {
   startTime: string | null
   days: Day[]
   legs: SavedLeg[]
+  createdAt?: string
 }
 
 export type ListResult = { status: 'ok'; usualJourneys: UsualJourney[] } | { status: 'logged-out' | 'unreachable' }

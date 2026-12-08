@@ -319,3 +319,34 @@
   line-height: 18px;
   color: var(--moves-color-text-secondary);
 }
+
+button.journey-details__source {
+  width: 100%;
+  min-height: var(--moves-size-touch-min);
+  padding: 0;
+  border: 0;
+  background: transparent;
+  font-family: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.journey-details__compare-info {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: var(--moves-size-touch-min);
+  height: var(--moves-size-touch-min);
+  margin: -10px;
+  padding: 0;
+  border: 0;
+  border-radius: var(--moves-radius-full);
+  background: transparent;
+  cursor: pointer;
+}
+
+button.journey-details__source:focus-visible,
+.journey-details__compare-info:focus-visible {
+  outline: 2px solid var(--moves-color-border-focus);
+  outline-offset: 2px;
+}

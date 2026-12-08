@@ -43,3 +43,21 @@
   -webkit-mask-repeat: no-repeat;
   -webkit-mask-size: contain;
 }
+
+a.estimate-box__source {
+  width: 100%;
+  min-height: var(--moves-size-touch-min);
+  padding-left: 0;
+  padding-right: 0;
+  border: 0;
+  background: transparent;
+  font-family: inherit;
+  text-align: left;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+a.estimate-box__source:focus-visible {
+  outline: 2px solid var(--moves-color-border-focus);
+  outline-offset: 2px;
+}

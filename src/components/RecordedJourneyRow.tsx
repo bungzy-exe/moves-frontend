@@ -22,7 +22,10 @@ const SOURCE_LABELS: Record<Journey['source'], string | null> = {
 export default function RecordedJourneyRow({ journey, modes, href }: RecordedJourneyRowProps) {
   const skipped = journey.source === 'skipped'
   const distance = skipped ? null : journeyDistance(journey)
-  const details = [distance === null ? null : formatKm(distance), SOURCE_LABELS[journey.source]].filter(
+  const details = [
+    skipped ? null : distance === null ? 'Distance unknown' : formatKm(distance),
+    SOURCE_LABELS[journey.source],
+  ].filter(
     Boolean,
   )
   const grams = skipped ? undefined : journeyGrams(journey.legs)
@@ -49,7 +52,11 @@ export default function RecordedJourneyRow({ journey, modes, href }: RecordedJou
         </p>
       </div>
       {grams !== undefined && (
-        <span className="recorded-row__kg">{grams === null ? '–' : formatKg(grams)}</span>
+        <span
+          className={grams === null ? 'recorded-row__kg recorded-row__kg--missing' : 'recorded-row__kg'}
+        >
+          {grams === null ? 'not included' : formatKg(grams)}
+        </span>
       )}
       {href && <img src={chevronRight} alt="" width={20} height={20} />}
     </>

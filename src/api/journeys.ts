@@ -149,8 +149,10 @@ export async function setNoTravel(date: string, noTravel: boolean): Promise<NoTr
   }
 }
 
+export type MissingDay = { date: string; recorded: number; toAnswer: number }
+
 export type MissingDaysResult =
-  | { status: 'ok'; dates: string[] }
+  | { status: 'ok'; dates: string[]; days: MissingDay[] }
   | { status: 'logged-out' | 'unreachable' }
 
 export async function listMissingDays(today: string): Promise<MissingDaysResult> {
@@ -162,8 +164,9 @@ export async function listMissingDays(today: string): Promise<MissingDaysResult>
     )
     if (response.status === 401) return { status: 'logged-out' }
     if (!response.ok) return { status: 'unreachable' }
-    const data = (await response.json()) as { dates: string[] }
-    return { status: 'ok', dates: data.dates }
+    const data = (await response.json()) as { dates: string[]; days?: MissingDay[] }
+    const days = data.days ?? data.dates.map((date) => ({ date, recorded: 0, toAnswer: 0 }))
+    return { status: 'ok', dates: data.dates, days }
   } catch {
     return { status: 'unreachable' }
   }

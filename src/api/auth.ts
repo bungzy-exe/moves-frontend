@@ -39,6 +39,20 @@ export async function getCurrentUser(): Promise<User | null> {
   return data.user
 }
 
+export type CurrentUserResult =
+  | { status: 'ok'; user: User }
+  | { status: 'logged-out' }
+  | { status: 'unreachable' }
+
+export async function loadCurrentUser(): Promise<CurrentUserResult> {
+  const response = await send('/me', 'GET')
+  if (!response) return { status: 'unreachable' }
+  if (response.status === 401) return { status: 'logged-out' }
+  if (!response.ok) return { status: 'unreachable' }
+  const data = (await response.json()) as { user: User }
+  return { status: 'ok', user: data.user }
+}
+
 export async function logOut(): Promise<void> {
   await send('/logout', 'POST')
 }
