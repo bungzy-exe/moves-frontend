@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import { useNavigate } from 'react-router'
 import { getCurrentUser, logOut, type User } from '../api/auth'
 import Button from '../components/Button'
+import TabBar from '../components/TabBar'
 import './SignedInPage.css'
 
 type SignedInPageProps = {
@@ -37,6 +38,7 @@ export default function SignedInPage({ title }: SignedInPageProps) {
       <Button variant="secondary" onClick={handleLogOut}>
         Log out
       </Button>
+      <TabBar />
     </main>
   )
 }

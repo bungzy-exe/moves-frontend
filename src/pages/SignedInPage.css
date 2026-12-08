@@ -5,7 +5,7 @@
   min-height: 100dvh;
   max-width: 480px;
   margin: 0 auto;
-  padding: 64px 16px 32px;
+  padding: 64px 16px 120px;
 }
 
 .signed-in__title {

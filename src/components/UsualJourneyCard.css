@@ -1,0 +1,28 @@
+.usual-card {
+  display: flex;
+  align-items: center;
+  gap: var(--moves-space-md);
+  padding: var(--moves-space-lg);
+  border: 1.5px dashed var(--moves-color-border-dashed);
+  border-radius: var(--moves-radius-md);
+}
+
+.usual-card__text {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: var(--moves-space-2xs);
+}
+
+.usual-card__title {
+  font-size: 16px;
+  font-weight: 500;
+  line-height: 24px;
+  color: var(--moves-color-text-primary);
+}
+
+.usual-card__detail {
+  font-size: 13px;
+  line-height: 18px;
+  color: var(--moves-color-text-secondary);
+}

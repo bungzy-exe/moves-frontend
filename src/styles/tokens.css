@@ -48,4 +48,11 @@
   --moves-color-chip-selected-bg: #e7f1fd;
   --moves-color-chip-selected-border: #9fc5f7;
   --moves-color-chip-selected-fg: #2f5b9a;
+
+  
+  --moves-color-border-dashed: #e2e4de;
+  --moves-color-tab-bar-bg: #e2e4de;
+  --moves-color-tab-active-bg: #eff7cd;
+  --moves-color-avatar-bg: #77879a;
+  --moves-color-status-warning-bg: #f6eedf;
 }

@@ -35,3 +35,28 @@ export async function saveUsualJourney(journey: NewUsualJourney): Promise<SaveRe
     return 'unreachable'
   }
 }
+
+export type SavedLeg = NewLeg & { _id: string }
+
+export type UsualJourney = {
+  _id: string
+  fromPlaceId: { _id: string; name: string }
+  toPlaceId: { _id: string; name: string }
+  startTime: string | null
+  days: Day[]
+  legs: SavedLeg[]
+}
+
+export type ListResult = { status: 'ok'; usualJourneys: UsualJourney[] } | { status: 'logged-out' | 'unreachable' }
+
+export async function listUsualJourneys(): Promise<ListResult> {
+  try {
+    const response = await fetch('/api/usual-journeys', { credentials: 'same-origin' })
+    if (response.status === 401) return { status: 'logged-out' }
+    if (!response.ok) return { status: 'unreachable' }
+    const data = (await response.json()) as { usualJourneys: UsualJourney[] }
+    return { status: 'ok', usualJourneys: data.usualJourneys }
+  } catch {
+    return { status: 'unreachable' }
+  }
+}
