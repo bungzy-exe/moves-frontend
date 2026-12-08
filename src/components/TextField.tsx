@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useState, type Ref } from 'react'
 import eyeIcon from '../assets/icon-eye.svg'
 import eyeOffIcon from '../assets/icon-eye-off.svg'
 import './TextField.css'
@@ -9,12 +9,11 @@ type TextFieldProps = {
   type?: 'text' | 'email' | 'password'
   placeholder?: string
   helper?: string
- 
   error?: string
   autoComplete?: string
-  
   canReveal?: boolean
   readOnly?: boolean
+  inputRef?: Ref<HTMLInputElement>
   value: string
   onChange: (value: string) => void
 }
@@ -29,6 +28,7 @@ export default function TextField({
   autoComplete,
   canReveal = false,
   readOnly = false,
+  inputRef,
   value,
   onChange,
 }: TextFieldProps) {
@@ -46,6 +46,7 @@ export default function TextField({
 
       <div className="text-field__control">
         <input
+          ref={inputRef}
           className="text-field__input"
           id={id}
           name={id}

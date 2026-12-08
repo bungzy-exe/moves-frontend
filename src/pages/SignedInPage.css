@@ -1,0 +1,22 @@
+.signed-in {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  min-height: 100dvh;
+  max-width: 480px;
+  margin: 0 auto;
+  padding: 64px 16px 32px;
+}
+
+.signed-in__title {
+  font-size: 32px;
+  font-weight: 600;
+  line-height: 38px;
+  letter-spacing: -0.8px;
+}
+
+.signed-in__text {
+  font-size: 16px;
+  line-height: 24px;
+  color: var(--moves-color-text-secondary);
+}

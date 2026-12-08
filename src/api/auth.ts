@@ -1,23 +1,44 @@
-
-
 export type LogInResult = 'ok' | 'wrong-credentials' | 'unreachable'
+export type RegisterResult = 'ok' | 'email-in-use' | 'invalid' | 'unreachable'
+export type User = { id: string; email: string }
+
+async function send(path: string, method: 'GET' | 'POST', body?: unknown): Promise<Response | null> {
+  try {
+    return await fetch(`/api/auth${path}`, {
+      method,
+      headers: body ? { 'Content-Type': 'application/json' } : undefined,
+      credentials: 'same-origin',
+      body: body ? JSON.stringify(body) : undefined,
+    })
+  } catch {
+    return null
+  }
+}
 
 export async function logIn(email: string, password: string): Promise<LogInResult> {
-  try {
-    const response = await fetch('/api/auth/login', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      credentials: 'same-origin',
-      body: JSON.stringify({ email, password }),
-    })
+  const response = await send('/login', 'POST', { email, password })
+  if (!response) return 'unreachable'
+  if (response.ok) return 'ok'
+  if (response.status === 401) return 'wrong-credentials'
+  return 'unreachable'
+}
 
-    if (response.ok) return 'ok'
-    // 401 = the backend checked and the email or password is wrong.
-    if (response.status === 401) return 'wrong-credentials'
-    // Anything else (backend down, route missing, server error).
-    return 'unreachable'
-  } catch {
-    // No network at all.
-    return 'unreachable'
-  }
+export async function register(email: string, password: string): Promise<RegisterResult> {
+  const response = await send('/register', 'POST', { email, password })
+  if (!response) return 'unreachable'
+  if (response.ok) return 'ok'
+  if (response.status === 409) return 'email-in-use'
+  if (response.status === 400) return 'invalid'
+  return 'unreachable'
+}
+
+export async function getCurrentUser(): Promise<User | null> {
+  const response = await send('/me', 'GET')
+  if (!response || !response.ok) return null
+  const data = (await response.json()) as { user: User }
+  return data.user
+}
+
+export async function logOut(): Promise<void> {
+  await send('/logout', 'POST')
 }
