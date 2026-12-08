@@ -88,3 +88,7 @@
 .text-field--error .text-field__message {
   color: var(--moves-color-status-error-fg);
 }
+
+.text-field__icon {
+  flex: none;
+}

@@ -14,6 +14,7 @@ type TextFieldProps = {
   canReveal?: boolean
   readOnly?: boolean
   inputRef?: Ref<HTMLInputElement>
+  leadingIcon?: string
   value: string
   onChange: (value: string) => void
 }
@@ -29,6 +30,7 @@ export default function TextField({
   canReveal = false,
   readOnly = false,
   inputRef,
+  leadingIcon,
   value,
   onChange,
 }: TextFieldProps) {
@@ -45,6 +47,7 @@ export default function TextField({
       </label>
 
       <div className="text-field__control">
+        {leadingIcon && <img className="text-field__icon" src={leadingIcon} alt="" width={20} height={20} />}
         <input
           ref={inputRef}
           className="text-field__input"

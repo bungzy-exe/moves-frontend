@@ -1,0 +1,49 @@
+.time-field {
+  display: flex;
+  flex-direction: column;
+  gap: var(--moves-space-xs);
+}
+
+.time-field__label {
+  font-size: 13px;
+  font-weight: 500;
+  line-height: 16px;
+  letter-spacing: 0.13px;
+  color: var(--moves-color-text-primary);
+}
+
+.time-field__control {
+  position: relative;
+}
+
+.time-field__select {
+  width: 100%;
+  height: var(--moves-size-control-md);
+  padding: 0 44px 0 var(--moves-space-md);
+  border: 1px solid var(--moves-color-border-control);
+  border-radius: 4px;
+  background: var(--moves-color-bg-canvas);
+  font-family: inherit;
+  font-size: 16px;
+  line-height: 24px;
+  color: var(--moves-color-text-primary);
+  appearance: none;
+  cursor: pointer;
+}
+
+.time-field__select--empty {
+  color: var(--moves-color-text-secondary);
+}
+
+.time-field__select:focus {
+  outline: none;
+  border-color: var(--moves-color-border-focus);
+  box-shadow: 0 0 0 1px var(--moves-color-border-focus);
+}
+
+.time-field__chevron {
+  position: absolute;
+  top: 14px;
+  right: var(--moves-space-md);
+  pointer-events: none;
+}

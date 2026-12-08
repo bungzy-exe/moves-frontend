@@ -1,0 +1,126 @@
+.setup {
+  display: flex;
+  flex-direction: column;
+  min-height: 100dvh;
+  max-width: 480px;
+  margin: 0 auto;
+  background: var(--moves-color-bg-canvas);
+}
+
+.setup__bar {
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+  height: 56px;
+  padding-right: var(--moves-space-sm);
+}
+
+.setup__bar-title {
+  font-size: 15px;
+  font-weight: 500;
+  line-height: 20px;
+  color: var(--moves-color-text-primary);
+}
+
+.setup__skip {
+  justify-self: end;
+  height: var(--moves-size-touch-min);
+  padding: 0 8px;
+  border: 0;
+  border-radius: var(--moves-radius-full);
+  background: transparent;
+  font-family: inherit;
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--moves-color-action-secondary-fg);
+  cursor: pointer;
+}
+
+.setup__skip:focus-visible {
+  outline: 2px solid var(--moves-color-border-focus);
+  outline-offset: 2px;
+}
+
+.setup__skip:disabled {
+  color: var(--moves-color-action-disabled-fg);
+  cursor: default;
+}
+
+.setup__content {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 24px;
+  padding: 8px 16px 24px;
+}
+
+.setup__form {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.setup__intro {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.setup__title {
+  font-size: 32px;
+  font-weight: 600;
+  line-height: 38px;
+  letter-spacing: -0.8px;
+  color: var(--moves-color-text-primary);
+}
+
+.setup__lead {
+  font-size: 16px;
+  line-height: 24px;
+  color: var(--moves-color-text-secondary);
+}
+
+.setup__fields {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.setup__group {
+  display: flex;
+  flex-direction: column;
+  gap: var(--moves-space-sm);
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.setup__group-label {
+  margin-bottom: var(--moves-space-sm);
+  padding: 0;
+  font-size: 11px;
+  font-weight: 500;
+  line-height: 16px;
+  letter-spacing: 0.6px;
+  text-transform: uppercase;
+  color: var(--moves-color-text-secondary);
+}
+
+.setup__chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--moves-space-sm);
+}
+
+.setup__error {
+  font-size: 12px;
+  line-height: 16px;
+  letter-spacing: 0.12px;
+  color: var(--moves-color-status-error-fg);
+}
+
+.setup__actions {
+  display: flex;
+  flex-direction: column;
+}

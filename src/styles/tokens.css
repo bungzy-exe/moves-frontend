@@ -44,4 +44,8 @@
   --moves-radius-full: 999px;
 
   --moves-font-family: 'Geist Variable', system-ui, -apple-system, 'Segoe UI', sans-serif;
+
+  --moves-color-chip-selected-bg: #e7f1fd;
+  --moves-color-chip-selected-border: #9fc5f7;
+  --moves-color-chip-selected-fg: #2f5b9a;
 }

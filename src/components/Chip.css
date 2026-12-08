@@ -1,0 +1,27 @@
+.chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 32px;
+  padding: 0 12px;
+  border: 1px solid transparent;
+  border-radius: var(--moves-radius-full);
+  background: var(--moves-color-bg-surface);
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 500;
+  line-height: 16px;
+  color: var(--moves-color-text-primary);
+  cursor: pointer;
+}
+
+.chip--selected {
+  border-color: var(--moves-color-chip-selected-border);
+  background: var(--moves-color-chip-selected-bg);
+  color: var(--moves-color-chip-selected-fg);
+}
+
+.chip:focus-visible {
+  outline: 2px solid var(--moves-color-border-focus);
+  outline-offset: 2px;
+}

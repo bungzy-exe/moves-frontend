@@ -1,0 +1,37 @@
+import type { Day, Mode } from '../data/modes'
+
+export type NewLeg = {
+  mode: Mode
+  fromName: string
+  toName: string
+  distanceKm: number | null
+  durationMin: number | null
+  distanceSource: 'estimated' | 'calculated' | 'entered' | null
+}
+
+export type NewUsualJourney = {
+  from: { name: string }
+  to: { name: string }
+  startTime: string | null
+  days: Day[]
+  legs: NewLeg[]
+}
+
+export type SaveResult = 'ok' | 'invalid' | 'logged-out' | 'unreachable'
+
+export async function saveUsualJourney(journey: NewUsualJourney): Promise<SaveResult> {
+  try {
+    const response = await fetch('/api/usual-journeys', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      credentials: 'same-origin',
+      body: JSON.stringify(journey),
+    })
+    if (response.ok) return 'ok'
+    if (response.status === 400) return 'invalid'
+    if (response.status === 401) return 'logged-out'
+    return 'unreachable'
+  } catch {
+    return 'unreachable'
+  }
+}
