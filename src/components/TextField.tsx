@@ -15,6 +15,8 @@ type TextFieldProps = {
   readOnly?: boolean
   inputRef?: Ref<HTMLInputElement>
   leadingIcon?: string
+  suffix?: string
+  inputMode?: 'text' | 'decimal' | 'numeric'
   value: string
   onChange: (value: string) => void
 }
@@ -31,6 +33,8 @@ export default function TextField({
   readOnly = false,
   inputRef,
   leadingIcon,
+  suffix,
+  inputMode,
   value,
   onChange,
 }: TextFieldProps) {
@@ -59,9 +63,12 @@ export default function TextField({
           aria-invalid={error ? true : undefined}
           aria-describedby={messageId}
           readOnly={readOnly}
+          inputMode={inputMode}
           value={value}
           onChange={(event) => onChange(event.target.value)}
         />
+
+        {suffix && <span className="text-field__suffix">{suffix}</span>}
 
         {canReveal && (
           <button

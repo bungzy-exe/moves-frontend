@@ -5,7 +5,8 @@ import './Button.css'
 type ButtonProps = {
   children: ReactNode
   variant?: 'primary' | 'secondary' | 'neutral'
-
+  size?: 'medium' | 'small'
+  icon?: string
   href?: string
   type?: 'button' | 'submit'
   disabled?: boolean
@@ -15,24 +16,32 @@ type ButtonProps = {
 export default function Button({
   children,
   variant = 'primary',
+  size = 'medium',
+  icon,
   href,
   type = 'button',
   disabled = false,
   onClick,
 }: ButtonProps) {
-  const className = `button button--${variant}`
+  const className = `button button--${variant} button--${size}`
+  const content = (
+    <>
+      {icon && <img src={icon} alt="" width={20} height={20} />}
+      {children}
+    </>
+  )
 
   if (href) {
     return (
       <Link className={className} to={href}>
-        {children}
+        {content}
       </Link>
     )
   }
 
   return (
     <button className={className} type={type} disabled={disabled} onClick={onClick}>
-      {children}
+      {content}
     </button>
   )
 }
