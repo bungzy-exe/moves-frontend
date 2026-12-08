@@ -47,3 +47,18 @@
   line-height: 16px;
   color: var(--moves-color-text-secondary);
 }
+.leg-card--invalid {
+  box-shadow: inset 0 0 0 1.5px var(--moves-color-status-error-fg);
+}
+
+.leg-card--invalid .leg-card__detail {
+  color: var(--moves-color-status-error-fg);
+}
+
+.leg-card__aside {
+  flex: none;
+  font-size: 16px;
+  line-height: 24px;
+  color: var(--moves-color-text-primary);
+  white-space: nowrap;
+}

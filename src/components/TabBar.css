@@ -9,7 +9,7 @@
   margin: 0 auto;
   padding: 8px 8px calc(8px + env(safe-area-inset-bottom));
   border-top: 1px solid var(--moves-color-border-dashed);
-  background: var(--moves-color-tab-bar-bg);
+  background: var(--moves-color-bg-surface);
 }
 
 .tab-bar__tab {
@@ -18,7 +18,8 @@
   align-items: center;
   justify-content: center;
   gap: 2px;
-  height: 64px;
+  height: 56px;
+  margin: 0 6px;
   border-radius: 999px;
   font-size: 13px;
   font-weight: 500;
@@ -27,10 +28,22 @@
   text-decoration: none;
 }
 
+.tab-bar__icon {
+  width: 24px;
+  height: 24px;
+  background-color: currentColor;
+  mask-position: center;
+  mask-repeat: no-repeat;
+  mask-size: contain;
+  -webkit-mask-position: center;
+  -webkit-mask-repeat: no-repeat;
+  -webkit-mask-size: contain;
+}
+
 .tab-bar__tab--active {
-  margin: 0 8px;
   background: var(--moves-color-tab-active-bg);
-  color: var(--moves-color-text-primary);
+  font-weight: 600;
+  color: var(--moves-color-action-secondary-fg);
 }
 
 .tab-bar__tab:focus-visible {

@@ -21,10 +21,14 @@ export default function TabBar() {
           to={tab.to}
           className={({ isActive }) => (isActive ? 'tab-bar__tab tab-bar__tab--active' : 'tab-bar__tab')}
         >
-          <img src={tab.icon} alt="" width={24} height={24} />
+          <span
+            className="tab-bar__icon"
+            aria-hidden="true"
+            style={{ maskImage: `url("${tab.icon}")`, WebkitMaskImage: `url("${tab.icon}")` }}
+          />
           {tab.label}
         </NavLink>
       ))}
     </nav>
   )
-}
+}

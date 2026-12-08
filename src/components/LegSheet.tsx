@@ -1,9 +1,13 @@
 import { useState } from 'react'
+import type { Place } from '../api/places'
 import searchIcon from '../assets/icon-search.svg'
-import { MODES, type Mode } from '../data/modes'
+import { formatKg, GRAMS_PER_KM, legGrams, PROVISIONAL_MODES } from '../data/emissions'
+import { MODES, modeInfo, type Mode } from '../data/modes'
 import BottomSheet from './BottomSheet'
 import Button from './Button'
 import Chip from './Chip'
+import PlaceField from './PlaceField'
+import PlacePicker from './PlacePicker'
 import TextField from './TextField'
 import './LegSheet.css'
 
@@ -16,16 +20,24 @@ export type LegValues = {
   durationMin: number | null
 }
 
+export type LegDraft = Omit<LegValues, 'mode'> & { mode: Mode | null }
+
 type LegSheetProps = {
   open: boolean
   title: string
-  initial: LegValues
+  initial: LegDraft
   journeyFrom: string
   journeyTo: string
   suggestedFrom: string
   onDone: (values: LegValues) => void
   onRemove?: () => void
+  onMoveUp?: () => void
+  places?: Place[]
+  pickerTitle?: string
   onClose: () => void
+  wording?: 'part' | 'transport'
+  allowSame?: boolean
+  intro?: string
 }
 
 function readNumber(text: string): number | null | 'invalid' {
@@ -34,6 +46,20 @@ function readNumber(text: string): number | null | 'invalid' {
   const number = Number(clean)
   if (!Number.isFinite(number) || number <= 0) return 'invalid'
   return number
+}
+
+function co2Line(mode: Mode, distanceKm: number | null | 'invalid') {
+  if (mode === 'walk') return 'This transport: 0 kg CO₂e. Walking counts as 0.'
+  if (mode === 'bike') return 'This transport: 0 kg CO₂e. Cycling counts as 0.'
+  if (distanceKm === null || distanceKm === 'invalid') {
+    return 'This transport’s CO₂e appears once it has a distance.'
+  }
+  const label = modeInfo(mode).label.toLowerCase()
+  const grams = legGrams({ mode, distanceKm })
+  const km = distanceKm.toLocaleString('en-GB', { maximumFractionDigits: 1 })
+  const factor = GRAMS_PER_KM[mode].toLocaleString('en-GB', { maximumFractionDigits: 1 })
+  const provisional = PROVISIONAL_MODES.includes(mode) ? ', provisional' : ''
+  return `This transport: ${formatKg(grams ?? 0)} CO₂e · ${km} km × ${factor} g (${label}${provisional}).`
 }
 
 export default function LegSheet({
@@ -45,14 +71,21 @@ export default function LegSheet({
   suggestedFrom,
   onDone,
   onRemove,
+  onMoveUp,
+  places,
+  pickerTitle = 'Transport',
   onClose,
+  wording = 'part',
+  allowSame = true,
+  intro,
 }: LegSheetProps) {
   const [mode, setMode] = useState<Mode | null>(initial.mode)
-  const [sameAsJourney, setSameAsJourney] = useState(initial.sameAsJourney)
+  const [sameAsJourney, setSameAsJourney] = useState(allowSame && initial.sameAsJourney)
   const [fromName, setFromName] = useState(initial.fromName)
   const [toName, setToName] = useState(initial.toName)
   const [distance, setDistance] = useState(initial.distanceKm?.toString() ?? '')
   const [duration, setDuration] = useState(initial.durationMin?.toString() ?? '')
+  const [picking, setPicking] = useState<'from' | 'to' | null>(null)
   const [errors, setErrors] = useState<{ distance?: string; duration?: string }>({})
 
   const ready = mode !== null && (sameAsJourney || (fromName.trim() !== '' && toName.trim() !== ''))
@@ -80,26 +113,30 @@ export default function LegSheet({
 
   return (
     <BottomSheet title={title} open={open} onClose={onClose}>
-      <div className="leg-sheet__same">
-        <label className="leg-sheet__check">
-          <input
-            type="checkbox"
-            className="leg-sheet__checkbox"
-            checked={sameAsJourney}
-            onChange={(event) => {
-              setSameAsJourney(event.target.checked)
-              if (!event.target.checked && !fromName.trim()) setFromName(suggestedFrom)
-            }}
-            aria-describedby="leg-sheet-same-help"
-          />
-          Same as the whole journey
-        </label>
-        <p className="leg-sheet__help" id="leg-sheet-same-help">
-          {sameAsJourney
-            ? 'Uses the journey’s From → To. Turn it off to set this part’s own From and To.'
-            : 'Off: this part needs its own From and To. Each next part starts where the previous one ended.'}
-        </p>
-      </div>
+      {intro && <p className="leg-sheet__help">{intro}</p>}
+
+      {allowSame && (
+        <div className="leg-sheet__same">
+          <label className="leg-sheet__check">
+            <input
+              type="checkbox"
+              className="leg-sheet__checkbox"
+              checked={sameAsJourney}
+              onChange={(event) => {
+                setSameAsJourney(event.target.checked)
+                if (!event.target.checked && !fromName.trim()) setFromName(suggestedFrom)
+              }}
+              aria-describedby="leg-sheet-same-help"
+            />
+            Same as the whole journey
+          </label>
+          <p className="leg-sheet__help" id="leg-sheet-same-help">
+            {sameAsJourney
+              ? `Uses the journey’s From → To. Turn it off to set this ${wording}’s own From and To.`
+              : `Off: this ${wording} needs its own From and To. Each next ${wording} starts where the previous one ended.`}
+          </p>
+        </div>
+      )}
 
       <fieldset className="leg-sheet__group">
         <legend className="leg-sheet__label">Mode</legend>
@@ -123,6 +160,21 @@ export default function LegSheet({
             {journeyFrom} → {journeyTo}
           </span>
         </div>
+      ) : places ? (
+        <>
+          <PlaceField
+            id="leg-from"
+            label="From"
+            value={fromName.trim() || null}
+            onClick={() => setPicking('from')}
+          />
+          <PlaceField
+            id="leg-to"
+            label="To"
+            value={toName.trim() || null}
+            onClick={() => setPicking('to')}
+          />
+        </>
       ) : (
         <>
           <TextField
@@ -135,10 +187,10 @@ export default function LegSheet({
           />
           <TextField
             id="leg-to"
-            label="To · required"
+            label={wording === 'part' ? 'To · required' : 'To'}
             placeholder="Choose a place"
             leadingIcon={searchIcon}
-            helper="Where does this part end?"
+            helper={wording === 'part' ? 'Where does this part end?' : undefined}
             value={toName}
             onChange={setToName}
           />
@@ -167,16 +219,43 @@ export default function LegSheet({
       </div>
       <p className="leg-sheet__hint">Optional. Add them if you know them.</p>
 
+      {wording === 'transport' && mode !== null && (
+        <p className="leg-sheet__co2">{co2Line(mode, readNumber(distance))}</p>
+      )}
+
       <div className="leg-sheet__actions">
         <Button disabled={!ready} onClick={handleDone}>
           Done
         </Button>
-        {onRemove && (
-          <button type="button" className="leg-sheet__remove" onClick={onRemove}>
-            Remove this part
-          </button>
+        {(onRemove || onMoveUp) && (
+          <div className="leg-sheet__more">
+            {onRemove && (
+              <button type="button" className="leg-sheet__remove" onClick={onRemove}>
+                {wording === 'transport' ? 'Remove' : 'Remove this part'}
+              </button>
+            )}
+            {onMoveUp && (
+              <button type="button" className="leg-sheet__move" onClick={onMoveUp}>
+                Move up
+              </button>
+            )}
+          </div>
         )}
       </div>
+
+      {picking && places && (
+        <PlacePicker
+          title={`${pickerTitle} · ${picking === 'from' ? 'From' : 'To'}`}
+          places={places}
+          nameOnly
+          onPick={(picked) => {
+            if (picking === 'from') setFromName(picked.name)
+            else setToName(picked.name)
+            setPicking(null)
+          }}
+          onClose={() => setPicking(null)}
+        />
+      )}
     </BottomSheet>
   )
 }

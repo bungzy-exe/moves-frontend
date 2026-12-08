@@ -70,3 +70,53 @@
   line-height: 24px;
   color: var(--moves-color-text-secondary);
 }
+
+.today__recorded {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.today__answer {
+  display: flex;
+  flex-direction: column;
+  gap: var(--moves-space-md);
+}
+
+.today__skipped {
+  display: flex;
+  flex-direction: column;
+  gap: var(--moves-space-sm);
+}
+
+.today__co2 {
+  font-size: 17px;
+  font-weight: 500;
+  line-height: 24px;
+  color: var(--moves-color-text-primary);
+  white-space: nowrap;
+}
+
+.today__source {
+  display: flex;
+  align-items: center;
+  gap: var(--moves-space-md);
+  padding: var(--moves-space-md) 0;
+  font-size: 15px;
+  font-weight: 500;
+  line-height: 20px;
+  color: var(--moves-color-action-secondary-fg);
+}
+
+.today__source-icon {
+  flex: none;
+  width: 20px;
+  height: 20px;
+  background-color: currentColor;
+  mask-position: center;
+  mask-repeat: no-repeat;
+  mask-size: contain;
+  -webkit-mask-position: center;
+  -webkit-mask-repeat: no-repeat;
+  -webkit-mask-size: contain;
+}

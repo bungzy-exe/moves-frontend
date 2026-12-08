@@ -55,4 +55,6 @@
   --moves-color-tab-active-bg: #eff7cd;
   --moves-color-avatar-bg: #77879a;
   --moves-color-status-warning-bg: #f6eedf;
+  --moves-color-status-info-bg: #e6edf6;
+  --moves-color-row-changed-bg: #fcf1e8;
 }

@@ -1,0 +1,67 @@
+import { Link } from 'react-router'
+import type { Journey } from '../api/journeys'
+import chevronRight from '../assets/icon-chevron-right.svg'
+import { formatKm, journeyDistance } from '../data/distance'
+import { formatKg, journeyGrams } from '../data/emissions'
+import { modeInfo, type Mode } from '../data/modes'
+import './RecordedJourneyRow.css'
+
+type RecordedJourneyRowProps = {
+  journey: Journey
+  modes?: Mode[]
+  href?: string
+}
+
+const SOURCE_LABELS: Record<Journey['source'], string | null> = {
+  added: 'Added',
+  usual: null,
+  changed: 'Changed',
+  skipped: 'Skipped',
+}
+
+export default function RecordedJourneyRow({ journey, modes, href }: RecordedJourneyRowProps) {
+  const skipped = journey.source === 'skipped'
+  const distance = skipped ? null : journeyDistance(journey)
+  const details = [distance === null ? null : formatKm(distance), SOURCE_LABELS[journey.source]].filter(
+    Boolean,
+  )
+  const grams = skipped ? undefined : journeyGrams(journey.legs)
+  const shownModes = (modes ?? journey.legs.map((leg) => leg.mode)).map(modeInfo)
+
+  const className = `recorded-row recorded-row--${journey.source}${href ? ' recorded-row--link' : ''}`
+  const content = (
+    <>
+      <span className="recorded-row__time">{journey.startTime ?? ''}</span>
+      <div className="recorded-row__text">
+        <p className="recorded-row__title">
+          {journey.fromName} → {journey.toName}
+        </p>
+        <p className="recorded-row__detail">
+          <span
+            className="recorded-row__modes"
+            aria-label={shownModes.map((mode) => mode.label).join(', ')}
+          >
+            {shownModes.map((mode, index) => (
+              <img key={index} src={mode.icon} alt="" width={16} height={16} />
+            ))}
+          </span>
+          {details.join(' · ')}
+        </p>
+      </div>
+      {grams !== undefined && (
+        <span className="recorded-row__kg">{grams === null ? '–' : formatKg(grams)}</span>
+      )}
+      {href && <img src={chevronRight} alt="" width={20} height={20} />}
+    </>
+  )
+
+  if (href) {
+    return (
+      <Link className={className} to={href}>
+        {content}
+      </Link>
+    )
+  }
+
+  return <div className={className}>{content}</div>
+}

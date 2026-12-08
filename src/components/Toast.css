@@ -1,0 +1,43 @@
+.toast {
+  position: fixed;
+  right: 16px;
+  bottom: 104px;
+  left: 16px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--moves-space-lg);
+  max-width: 448px;
+  min-height: 56px;
+  margin: 0 auto;
+  padding: var(--moves-space-sm) var(--moves-space-sm) var(--moves-space-sm) 20px;
+  border-radius: var(--moves-radius-md);
+  background: var(--moves-color-action-neutral-bg);
+  font-size: 16px;
+  line-height: 24px;
+  color: var(--moves-color-action-neutral-fg);
+  box-shadow: 0 8px 24px rgb(34 39 43 / 0.2);
+}
+
+.toast__message {
+  padding: var(--moves-space-sm) 0;
+}
+
+.toast__action {
+  flex: none;
+  height: var(--moves-size-touch-min);
+  padding: 0 var(--moves-space-md);
+  border: 0;
+  border-radius: var(--moves-radius-full);
+  background: transparent;
+  font-family: inherit;
+  font-size: 16px;
+  font-weight: 500;
+  color: var(--moves-color-action-primary-bg);
+  cursor: pointer;
+}
+
+.toast__action:focus-visible {
+  outline: 2px solid var(--moves-color-action-primary-bg);
+  outline-offset: 2px;
+}

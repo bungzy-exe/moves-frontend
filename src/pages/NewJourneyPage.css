@@ -1,0 +1,191 @@
+.new-journey {
+  display: flex;
+  flex-direction: column;
+  min-height: 100dvh;
+  max-width: 480px;
+  margin: 0 auto;
+  background: var(--moves-color-bg-canvas);
+}
+
+.new-journey__bar {
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+  height: 56px;
+  padding: 0 var(--moves-space-sm);
+}
+
+.new-journey__close {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: var(--moves-size-touch-min);
+  height: var(--moves-size-touch-min);
+  border: 0;
+  border-radius: var(--moves-radius-full);
+  background: transparent;
+  cursor: pointer;
+}
+
+.new-journey__close:focus-visible {
+  outline: 2px solid var(--moves-color-border-focus);
+  outline-offset: 2px;
+}
+
+.new-journey__title {
+  font-size: 17px;
+  font-weight: 500;
+  line-height: 24px;
+  color: var(--moves-color-text-primary);
+}
+
+.new-journey__content {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 20px;
+  padding: 8px 16px 32px;
+}
+
+.new-journey__when {
+  display: grid;
+  grid-template-columns: minmax(0, 1.9fr) minmax(0, 1fr);
+  gap: var(--moves-space-md);
+}
+
+.new-journey__section {
+  display: flex;
+  flex-direction: column;
+  gap: var(--moves-space-sm);
+  margin-top: var(--moves-space-xs);
+}
+
+.new-journey__section-label {
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 16px;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+  color: var(--moves-color-text-secondary);
+}
+
+.new-journey__hint {
+  font-size: 15px;
+  line-height: 22px;
+  color: var(--moves-color-text-secondary);
+}
+
+.new-journey__add {
+  display: flex;
+  margin-top: var(--moves-space-xs);
+}
+
+.new-journey__footer {
+  position: sticky;
+  bottom: 0;
+  padding: var(--moves-space-md) 16px 24px;
+  border-top: 1px solid var(--moves-color-border-dashed);
+  background: var(--moves-color-bg-canvas);
+}
+
+.new-journey__legs {
+  display: flex;
+  flex-direction: column;
+  gap: var(--moves-space-sm);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.new-journey__note {
+  padding: var(--moves-space-lg);
+  border-radius: var(--moves-radius-md);
+  background: var(--moves-color-bg-surface);
+  font-size: 15px;
+  line-height: 22px;
+  color: var(--moves-color-text-secondary);
+}
+
+.new-journey__error {
+  font-size: 15px;
+  line-height: 22px;
+  color: var(--moves-color-status-error-fg);
+}
+
+.new-journey__info {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--moves-space-md);
+  padding: var(--moves-space-lg);
+  border-radius: 20px;
+  background: var(--moves-color-status-info-bg);
+}
+
+.new-journey__info-icon {
+  flex: none;
+  width: 24px;
+  height: 24px;
+  background-color: var(--moves-color-chip-selected-fg);
+  mask-position: center;
+  mask-repeat: no-repeat;
+  mask-size: contain;
+  -webkit-mask-position: center;
+  -webkit-mask-repeat: no-repeat;
+  -webkit-mask-size: contain;
+}
+
+.new-journey__info-title {
+  font-size: 17px;
+  font-weight: 500;
+  line-height: 24px;
+  color: var(--moves-color-text-primary);
+}
+
+.new-journey__info-body {
+  margin-top: var(--moves-space-2xs);
+  font-size: 15px;
+  line-height: 22px;
+  color: var(--moves-color-text-primary);
+}
+
+.new-journey__delete {
+  align-self: flex-start;
+  height: var(--moves-size-touch-min);
+  margin-top: var(--moves-space-sm);
+  padding: 0 var(--moves-space-sm);
+  border: 0;
+  border-radius: var(--moves-radius-full);
+  background: transparent;
+  font-family: inherit;
+  font-size: 15px;
+  font-weight: 500;
+  color: var(--moves-color-status-error-fg);
+  cursor: pointer;
+}
+
+.new-journey__delete:hover {
+  background: var(--moves-color-status-error-bg);
+}
+
+.new-journey__delete:focus-visible {
+  outline: 2px solid var(--moves-color-border-focus);
+  outline-offset: 2px;
+}
+
+.new-journey__repeat {
+  display: flex;
+  flex-direction: column;
+  gap: var(--moves-space-sm);
+}
+
+.new-journey__days {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--moves-space-sm);
+}
+
+.new-journey__reasons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--moves-space-sm);
+}

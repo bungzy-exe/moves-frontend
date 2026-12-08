@@ -1,0 +1,35 @@
+.emissions-card {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 24px;
+  align-items: center;
+  gap: var(--moves-space-md);
+  padding: var(--moves-space-lg) 20px;
+  border-radius: 20px;
+  background: var(--moves-color-chip-selected-bg);
+}
+
+.emissions-card__title {
+  font-size: 20px;
+  font-weight: 600;
+  line-height: 26px;
+  color: var(--moves-color-text-primary);
+}
+
+.emissions-card__body {
+  margin-top: var(--moves-space-2xs);
+  font-size: 14px;
+  line-height: 20px;
+  color: var(--moves-color-text-secondary);
+}
+
+.emissions-card__icon {
+  width: 24px;
+  height: 24px;
+  background-color: var(--moves-color-text-primary);
+  mask-position: center;
+  mask-repeat: no-repeat;
+  mask-size: contain;
+  -webkit-mask-position: center;
+  -webkit-mask-repeat: no-repeat;
+  -webkit-mask-size: contain;
+}

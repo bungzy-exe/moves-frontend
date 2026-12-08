@@ -1,0 +1,31 @@
+.missing-days {
+  display: grid;
+  grid-template-columns: 24px minmax(0, 1fr) 20px;
+  align-items: center;
+  gap: var(--moves-space-md);
+  min-height: 56px;
+  padding: var(--moves-space-md) var(--moves-space-lg);
+  border-radius: var(--moves-radius-md);
+  background: var(--moves-color-status-warning-bg);
+  font-size: 16px;
+  line-height: 22px;
+  color: var(--moves-color-text-primary);
+  text-decoration: none;
+}
+
+.missing-days:focus-visible {
+  outline: 2px solid var(--moves-color-border-focus);
+  outline-offset: 2px;
+}
+
+.missing-days__icon {
+  width: 24px;
+  height: 24px;
+  background-color: currentColor;
+  mask-position: center;
+  mask-repeat: no-repeat;
+  mask-size: contain;
+  -webkit-mask-position: center;
+  -webkit-mask-repeat: no-repeat;
+  -webkit-mask-size: contain;
+}
