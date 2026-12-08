@@ -1,0 +1,181 @@
+.note-sheet,
+.why-sheet {
+  display: flex;
+  flex-direction: column;
+  gap: var(--moves-space-lg);
+}
+
+.note-sheet__question {
+  margin: 0;
+  font-size: 18px;
+  font-weight: 500;
+  line-height: 24px;
+  color: var(--moves-color-text-primary);
+}
+
+.note-sheet__hint {
+  margin: var(--moves-space-xs) 0 0;
+  font-size: 14px;
+  line-height: 20px;
+  color: var(--moves-color-text-secondary);
+}
+
+.note-sheet__chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--moves-space-sm);
+}
+
+.note-sheet__link,
+.note-sheet__group {
+  display: flex;
+  flex-direction: column;
+  gap: var(--moves-space-sm);
+}
+
+.note-sheet__label {
+  margin: 0;
+  font-size: 13px;
+  line-height: 18px;
+  color: var(--moves-color-text-secondary);
+}
+
+.note-sheet__label--strong {
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--moves-color-text-primary);
+}
+
+.note-sheet__linked {
+  margin: 0;
+  font-size: 15px;
+  line-height: 20px;
+  color: var(--moves-color-text-primary);
+}
+
+.note-sheet__field {
+  display: flex;
+  flex-direction: column;
+  gap: var(--moves-space-xs);
+}
+
+.note-sheet__field-head {
+  display: flex;
+  justify-content: space-between;
+}
+
+.note-sheet__textarea {
+  min-height: 84px;
+  padding: var(--moves-space-md);
+  border: 1px solid var(--moves-color-border-control);
+  border-radius: 4px;
+  font: inherit;
+  font-size: 16px;
+  line-height: 24px;
+  color: var(--moves-color-text-primary);
+  resize: vertical;
+}
+
+.note-sheet__textarea:focus {
+  outline: none;
+  border-color: var(--moves-color-border-focus);
+  box-shadow: 0 0 0 1px var(--moves-color-border-focus);
+}
+
+.note-sheet__help {
+  margin: 0;
+  font-size: 12px;
+  line-height: 16px;
+  color: var(--moves-color-text-secondary);
+}
+
+.note-sheet__error {
+  margin: 0;
+  font-size: 14px;
+  line-height: 20px;
+  color: var(--moves-color-status-error-fg);
+}
+
+.note-sheet__actions {
+  display: flex;
+  align-items: center;
+  gap: var(--moves-space-lg);
+}
+
+.note-sheet__secondary {
+  white-space: nowrap;
+  min-height: var(--moves-size-touch-min);
+  padding: 0 var(--moves-space-md);
+  border: 0;
+  background: transparent;
+  font: inherit;
+  font-size: 16px;
+  font-weight: 500;
+  color: var(--moves-color-action-secondary-fg);
+  cursor: pointer;
+}
+
+.note-sheet__trips {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.note-sheet__trip {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  width: 100%;
+  min-height: 56px;
+  padding: var(--moves-space-sm) 0;
+  border: 0;
+  border-radius: var(--moves-radius-md);
+  background: transparent;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.note-sheet__trip:hover {
+  background: var(--moves-color-bg-surface);
+}
+
+.note-sheet__trip-title {
+  font-size: 16px;
+  font-weight: 500;
+  line-height: 22px;
+  color: var(--moves-color-text-primary);
+}
+
+.note-sheet__trip-sub {
+  font-size: 14px;
+  line-height: 20px;
+  color: var(--moves-color-text-secondary);
+}
+
+.note-sheet__secondary:focus-visible,
+.note-sheet__trip:focus-visible {
+  outline: 2px solid var(--moves-color-border-focus);
+  outline-offset: 2px;
+}
+
+.why-sheet section {
+  display: flex;
+  flex-direction: column;
+  gap: var(--moves-space-xs);
+}
+
+.why-sheet__title {
+  margin: 0;
+  font-size: 16px;
+  font-weight: 500;
+  line-height: 22px;
+  color: var(--moves-color-text-primary);
+}
+
+.why-sheet__text {
+  margin: 0;
+  font-size: 15px;
+  line-height: 22px;
+  color: var(--moves-color-text-primary);
+}

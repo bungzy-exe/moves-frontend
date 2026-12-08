@@ -1,0 +1,50 @@
+.distance-sheet__context {
+  margin: 0;
+  font-size: 17px;
+  font-weight: 500;
+  line-height: 24px;
+  color: var(--moves-color-text-primary);
+}
+
+.distance-sheet__text {
+  margin: 0;
+  font-size: 15px;
+  line-height: 22px;
+  color: var(--moves-color-text-secondary);
+}
+
+.distance-sheet__field {
+  position: relative;
+}
+
+.distance-sheet__need {
+  position: absolute;
+  top: 0;
+  right: 0;
+  font-size: 12px;
+  line-height: 16px;
+  color: var(--moves-color-text-secondary);
+}
+
+.distance-sheet__actions {
+  display: flex;
+  align-items: center;
+  gap: var(--moves-space-lg);
+}
+
+.distance-sheet__cancel {
+  min-height: var(--moves-size-touch-min);
+  padding: 0 var(--moves-space-md);
+  border: 0;
+  background: transparent;
+  font: inherit;
+  font-size: 16px;
+  font-weight: 500;
+  color: var(--moves-color-action-secondary-fg);
+  cursor: pointer;
+}
+
+.distance-sheet__cancel:focus-visible {
+  outline: 2px solid var(--moves-color-border-focus);
+  outline-offset: 2px;
+}

@@ -98,3 +98,7 @@
   outline: 2px solid var(--moves-color-border-focus);
   outline-offset: 2px;
 }
+
+.info-sheet__factor {
+  padding-top: var(--moves-space-md);
+}

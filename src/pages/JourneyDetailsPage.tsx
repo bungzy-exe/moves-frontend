@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { useLocation, useNavigate, useParams } from 'react-router'
-import { deleteJourney, getJourney, type Journey } from '../api/journeys'
+import { deleteJourney, getJourney, setLegDistance, type Journey } from '../api/journeys'
 import chevronLeft from '../assets/icon-chevron-left.svg'
 import infoIcon from '../assets/icon-info.svg'
 import trashIcon from '../assets/icon-trash.svg'
@@ -8,6 +8,7 @@ import Banner from '../components/Banner'
 import Button from '../components/Button'
 import CalculationSheet from '../components/CalculationSheet'
 import ConfirmDialog from '../components/ConfirmDialog'
+import DistanceSheet from '../components/DistanceSheet'
 import Toast from '../components/Toast'
 import { dayPath } from '../data/days'
 import { addMinutes, formatNumber, legCo2Line, legStartTimes, MODE_COLORS, ZERO_MODES } from '../data/legs'
@@ -88,6 +89,10 @@ export default function JourneyDetailsPage() {
   const navigate = useNavigate()
   const location = useLocation()
   const [journey, setJourney] = useState<Journey | null>(null)
+  const [backTo] = useState(() => (location.state as { backTo?: string } | null)?.backTo ?? null)
+  const [distanceLeg, setDistanceLeg] = useState<string | null>(null)
+  const [distanceSaving, setDistanceSaving] = useState(false)
+  const [distanceFailed, setDistanceFailed] = useState(false)
   const [failed, setFailed] = useState(false)
   const [confirmingDelete, setConfirmingDelete] = useState(false)
   const [deleteFailed, setDeleteFailed] = useState(false)
@@ -118,6 +123,25 @@ export default function JourneyDetailsPage() {
     return () => clearTimeout(timer)
   }, [toast])
 
+  async function handleDistance(distanceKm: number) {
+    if (!id || !distanceLeg) return
+    setDistanceSaving(true)
+    setDistanceFailed(false)
+    const result = await setLegDistance(id, distanceLeg, distanceKm)
+    setDistanceSaving(false)
+    if (result.status === 'ok') {
+      setJourney(result.journey)
+      setDistanceLeg(null)
+      setToast('Distance added. This transport now counts.')
+      return
+    }
+    if (result.status === 'logged-out') {
+      navigate('/login', { replace: true })
+      return
+    }
+    setDistanceFailed(true)
+  }
+
   async function handleDelete() {
     if (!id) return
     setConfirmingDelete(false)
@@ -142,8 +166,10 @@ export default function JourneyDetailsPage() {
       <button
         type="button"
         className="journey-details__back"
-        aria-label={journey && dayPath(journey.date) !== '/today' ? 'Back to this day' : 'Back to Today'}
-        onClick={() => navigate(journey ? dayPath(journey.date) : '/today')}
+        aria-label={
+          backTo ? 'Back' : journey && dayPath(journey.date) !== '/today' ? 'Back to this day' : 'Back to Today'
+        }
+        onClick={() => navigate(backTo ?? (journey ? dayPath(journey.date) : '/today'))}
       >
         <img src={chevronLeft} alt="" width={24} height={24} />
       </button>
@@ -355,6 +381,13 @@ export default function JourneyDetailsPage() {
                       {legCo2Line(leg)}
                     </p>
                     {source && <p className="journey-details__leg-source">{source}</p>}
+                    {legGrams(leg) === null && (
+                      <div className="journey-details__add-distance">
+                        <Button size="small" onClick={() => setDistanceLeg(leg._id)}>
+                          Add distance
+                        </Button>
+                      </div>
+                    )}
                   </div>
                 </li>
               )
@@ -411,6 +444,23 @@ export default function JourneyDetailsPage() {
       {showCalculation && (
         <CalculationSheet legs={journey.legs} onClose={() => setShowCalculation(false)} />
       )}
+      {distanceLeg && (() => {
+        const leg = journey.legs.find((item) => item._id === distanceLeg)
+        if (!leg) return null
+        return (
+          <DistanceSheet
+            modeLabel={modeInfo(leg.mode).label}
+            context={`${journey.fromName} → ${journey.toName} · ${shortDate(journey.date)}${journey.startTime ? `, ${journey.startTime}` : ''}`}
+            saving={distanceSaving}
+            failed={distanceFailed}
+            onSave={handleDistance}
+            onClose={() => {
+              setDistanceLeg(null)
+              setDistanceFailed(false)
+            }}
+          />
+        )
+      })()}
     </main>
   )
 }

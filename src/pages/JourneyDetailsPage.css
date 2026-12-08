@@ -350,3 +350,7 @@ button.journey-details__source:focus-visible,
   outline: 2px solid var(--moves-color-border-focus);
   outline-offset: 2px;
 }
+
+.journey-details__add-distance {
+  margin-top: var(--moves-space-sm);
+}

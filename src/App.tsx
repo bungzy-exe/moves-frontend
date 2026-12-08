@@ -7,6 +7,9 @@ import LoginPage from './pages/LoginPage'
 import MethodsPage from './pages/MethodsPage'
 import NewJourneyPage from './pages/NewJourneyPage'
 import PastDayPage from './pages/PastDayPage'
+import ReflectPage from './pages/ReflectPage'
+import ReviewJourneysPage from './pages/ReviewJourneysPage'
+import ReviewPage from './pages/ReviewPage'
 import SetupPage from './pages/SetupPage'
 import SignedInPage from './pages/SignedInPage'
 import TodayPage from './pages/TodayPage'
@@ -27,8 +30,9 @@ export default function App() {
       <Route path="/journeys/:id" element={<JourneyDetailsPage />} />
       <Route path="/journeys/:id/edit" element={<NewJourneyPage />} />
       <Route path="/usual/:id" element={<UsualJourneyPage />} />
-      <Route path="/review" element={<SignedInPage title="Review" />} />
-      <Route path="/reflect" element={<SignedInPage title="Reflect" />} />
+      <Route path="/review" element={<ReviewPage />} />
+      <Route path="/review/journeys" element={<ReviewJourneysPage />} />
+      <Route path="/reflect" element={<ReflectPage />} />
       <Route path="/me" element={<SignedInPage title="Me" />} />
       <Route path="/emissions" element={<EmissionsInfoPage />} />
       <Route path="/methods" element={<MethodsPage />} />

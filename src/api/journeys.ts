@@ -171,3 +171,45 @@ export async function listMissingDays(today: string): Promise<MissingDaysResult>
     return { status: 'unreachable' }
   }
 }
+
+export type RangeResult =
+  | { status: 'ok'; journeys: Journey[]; noTravelDates: string[] }
+  | { status: 'logged-out' | 'unreachable' }
+
+export async function listJourneyRange(from: string, to: string): Promise<RangeResult> {
+  try {
+    const response = await fetch(
+      `/api/journeys/range?from=${encodeURIComponent(from)}&to=${encodeURIComponent(to)}`,
+      { credentials: 'same-origin' },
+    )
+    if (response.status === 401) return { status: 'logged-out' }
+    if (!response.ok) return { status: 'unreachable' }
+    const data = (await response.json()) as { journeys: Journey[]; noTravelDates: string[] }
+    return { status: 'ok', journeys: data.journeys, noTravelDates: data.noTravelDates }
+  } catch {
+    return { status: 'unreachable' }
+  }
+}
+
+export async function setLegDistance(
+  journeyId: string,
+  legId: string,
+  distanceKm: number,
+): Promise<SaveJourneyResult> {
+  try {
+    const response = await fetch(`/api/journeys/${journeyId}/legs/${legId}`, {
+      method: 'PATCH',
+      headers: { 'Content-Type': 'application/json' },
+      credentials: 'same-origin',
+      body: JSON.stringify({ distanceKm }),
+    })
+    if (response.status === 401) return { status: 'logged-out' }
+    if (response.status === 404) return { status: 'not-found' }
+    if (response.status === 400) return { status: 'invalid' }
+    if (!response.ok) return { status: 'unreachable' }
+    const data = (await response.json()) as { journey: Journey }
+    return { status: 'ok', journey: data.journey }
+  } catch {
+    return { status: 'unreachable' }
+  }
+}

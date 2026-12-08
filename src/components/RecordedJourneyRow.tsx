@@ -10,6 +10,7 @@ type RecordedJourneyRowProps = {
   journey: Journey
   modes?: Mode[]
   href?: string
+  linkState?: unknown
 }
 
 const SOURCE_LABELS: Record<Journey['source'], string | null> = {
@@ -19,7 +20,7 @@ const SOURCE_LABELS: Record<Journey['source'], string | null> = {
   skipped: 'Skipped',
 }
 
-export default function RecordedJourneyRow({ journey, modes, href }: RecordedJourneyRowProps) {
+export default function RecordedJourneyRow({ journey, modes, href, linkState }: RecordedJourneyRowProps) {
   const skipped = journey.source === 'skipped'
   const distance = skipped ? null : journeyDistance(journey)
   const details = [
@@ -64,7 +65,7 @@ export default function RecordedJourneyRow({ journey, modes, href }: RecordedJou
 
   if (href) {
     return (
-      <Link className={className} to={href}>
+      <Link className={className} to={href} state={linkState}>
         {content}
       </Link>
     )

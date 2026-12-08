@@ -1,0 +1,72 @@
+.review-list {
+  min-height: 100dvh;
+  max-width: 480px;
+  margin: 0 auto;
+  background: var(--moves-color-bg-canvas);
+}
+
+.review-list__bar {
+  display: grid;
+  grid-template-columns: var(--moves-size-touch-min) minmax(0, 1fr) var(--moves-size-touch-min);
+  align-items: center;
+  height: 56px;
+  padding: 0 var(--moves-space-sm);
+}
+
+.review-list__heading {
+  margin: 0;
+  font-size: 17px;
+  font-weight: 500;
+  line-height: 24px;
+  text-align: center;
+  color: var(--moves-color-text-primary);
+}
+
+.review-list__content {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  padding: var(--moves-space-sm) var(--moves-space-lg) 40px;
+}
+
+.review-list__intro {
+  margin: 0;
+  font-size: 14px;
+  line-height: 20px;
+  color: var(--moves-color-text-secondary);
+}
+
+.review-list__day-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--moves-space-md);
+  padding-bottom: var(--moves-space-sm);
+  border-bottom: 1px solid var(--moves-color-border-dashed);
+}
+
+.review-list__day-title {
+  margin: 0;
+  font-size: 18px;
+  font-weight: 500;
+  line-height: 24px;
+  color: var(--moves-color-text-primary);
+}
+
+.review-list__day-total {
+  font-size: 14px;
+  color: var(--moves-color-text-primary);
+}
+
+.review-list__empty {
+  margin: var(--moves-space-sm) 0 0;
+  font-size: 14px;
+  line-height: 20px;
+  color: var(--moves-color-text-secondary);
+}
+
+.review-list__rows {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
