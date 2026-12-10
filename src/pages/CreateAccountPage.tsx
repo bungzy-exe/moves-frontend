@@ -56,7 +56,7 @@ export default function CreateAccountPage() {
     setSubmitting(false)
 
     if (result === 'ok') {
-      navigate('/setup', { replace: true })
+      navigate('/setup/places', { replace: true })
     } else if (result === 'email-in-use') {
       setErrors({ email: 'An account with this email already exists.' })
       emailRef.current?.focus()
