@@ -1,0 +1,59 @@
+/* Sizes inside the drawing are the Figma frame's own 390 x 844 coordinates. */
+
+.splash {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  display: flex;
+  justify-content: center;
+  height: 100dvh;
+  background: var(--moves-color-bg-surface);
+  transition-property: opacity;
+  transition-timing-function: ease-in-out;
+}
+
+.splash--leaving {
+  opacity: 0;
+  pointer-events: none;
+}
+
+.splash__backdrop {
+  position: absolute;
+  inset: 0;
+  background: var(--moves-color-bg-canvas);
+}
+
+.splash__stage {
+  position: relative;
+  width: 100%;
+  max-width: 480px; /* same column as the pages */
+  height: 100%;
+  overflow: hidden;
+}
+
+.splash__line {
+  fill: none;
+  stroke: var(--moves-color-action-neutral-bg); /* Moves navy */
+  stroke-width: 3.25;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.splash__dot {
+  fill: var(--moves-color-brand-logo-point);
+}
+
+.splash__word {
+  font-family: var(--moves-font-family);
+  font-size: 59.5px;
+  font-weight: 600;
+  letter-spacing: -0.04em;
+  fill: var(--moves-color-action-neutral-bg);
+}
+
+.splash__tagline {
+  font-family: var(--moves-font-family);
+  font-size: 16px;
+  text-anchor: middle;
+  fill: var(--moves-color-text-secondary);
+}
