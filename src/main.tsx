@@ -4,11 +4,14 @@ import { BrowserRouter } from 'react-router'
 import '@fontsource-variable/geist'
 import './index.css'
 import App from './App.tsx'
+import SplashGate from './components/splash/SplashGate'
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
     <BrowserRouter>
-      <App />
+      <SplashGate>
+        <App />
+      </SplashGate>
     </BrowserRouter>
   </StrictMode>,
 )
