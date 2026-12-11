@@ -297,7 +297,7 @@ export default function SetupPage() {
                   icon={plusIcon}
                   onClick={() => setSheet({ kind: 'add' })}
                 >
-                  Add another journey
+                  Add transport
                 </Button>
               </div>
             )}
@@ -312,7 +312,7 @@ export default function SetupPage() {
       {sheet.kind !== 'closed' && (
         <LegSheet
           open
-          title={sheet.kind === 'add' ? 'Add a journey' : 'Edit journey'}
+          title={sheet.kind === 'add' ? 'Add transport' : 'Edit transport'}
           initial={editing !== null ? legs[editing] : newLegValues()}
           journeyFrom={journeyFrom}
           journeyTo={journeyTo}
