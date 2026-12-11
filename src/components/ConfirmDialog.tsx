@@ -23,13 +23,17 @@ export default function ConfirmDialog({
 
   useEffect(() => {
     const dialog = dialogRef.current
-    if (dialog && !dialog.open) dialog.showModal()
+    if (dialog && !dialog.open) {
+      dialog.showModal()
+      dialog.focus()
+    }
   }, [])
 
   return (
     <dialog
       ref={dialogRef}
       className="confirm-dialog"
+      tabIndex={-1}
       role="alertdialog"
       aria-labelledby="confirm-dialog-title"
       aria-describedby="confirm-dialog-body"

@@ -178,7 +178,7 @@ export default function SetupPage() {
     <div className="setup">
       <header className="setup__bar">
         <BackButton disabled={saving} />
-        <p className="setup__bar-title">Set up Moves</p>
+        <p className="setup__bar-title">Step 2 of 2</p>
         <button
           type="button"
           className="setup__skip"
