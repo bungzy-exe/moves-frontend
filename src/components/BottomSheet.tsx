@@ -15,7 +15,10 @@ export default function BottomSheet({ title, open, onClose, children }: BottomSh
   useEffect(() => {
     const dialog = dialogRef.current
     if (!dialog) return
-    if (open && !dialog.open) dialog.showModal()
+    if (open && !dialog.open) {
+      dialog.showModal()
+      dialog.focus()
+    }
     if (!open && dialog.open) dialog.close()
   }, [open])
 
@@ -24,6 +27,7 @@ export default function BottomSheet({ title, open, onClose, children }: BottomSh
       ref={dialogRef}
       className="bottom-sheet"
       aria-labelledby="bottom-sheet-title"
+      tabIndex={-1}
       onCancel={(event) => {
         event.preventDefault()
         onClose()

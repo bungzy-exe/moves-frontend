@@ -1,7 +1,15 @@
 import type { Day } from '../data/modes'
 import type { NewLeg, SavedLeg } from './usualJourneys'
 
-export type JourneyPlace = { placeId: string } | { name: string; save: boolean }
+export type JourneyPlace =
+  | { placeId: string }
+  | {
+      name: string
+      save: boolean
+      address?: string | null
+      lat?: number | null
+      lon?: number | null
+    }
 
 export type NewJourney = {
   date: string

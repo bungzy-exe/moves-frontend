@@ -20,6 +20,7 @@ export type LegValues = {
   distanceKm: number | null
   durationMin: number | null
   estimated?: boolean
+  distanceUnknown?: boolean
 }
 
 export type LegDraft = Omit<LegValues, 'mode'> & { mode: Mode | null }
@@ -98,7 +99,7 @@ export default function LegSheet({
   const [estimateNote, setEstimateNote] = useState<string | null>(null)
   const askUnknown = wording === 'transport'
   const [unknown, setUnknown] = useState(
-    askUnknown && initial.mode !== null && initial.distanceKm === null,
+    initial.distanceUnknown ?? (askUnknown && initial.mode !== null && initial.distanceKm === null),
   )
 
   const ready = mode !== null && (sameAsJourney || (fromName.trim() !== '' && toName.trim() !== ''))
@@ -143,7 +144,7 @@ export default function LegSheet({
       toName: sameAsJourney ? '' : toName.trim(),
       distanceKm: unknown || distanceKm === 'invalid' ? null : distanceKm,
       durationMin: durationMin === 'invalid' || durationMin === null ? null : Math.round(durationMin),
-      estimated,
+      estimated, distanceUnknown: unknown,
     })
   }
 

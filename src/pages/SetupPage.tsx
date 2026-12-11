@@ -16,6 +16,7 @@ import PlacePicker, { type PickedPlace } from '../components/PlacePicker'
 import TimeField from '../components/TimeField'
 import { DAYS, MODES, modeInfo, type Day, type Mode } from '../data/modes'
 import './SetupPage.css'
+import { formatKg, legGrams } from '../data/emissions'
 
 type FieldErrors = { from?: string; to?: string; mode?: string }
 
@@ -61,10 +62,14 @@ export default function SetupPage() {
   const journeyTo = toName.trim() || 'To'
 
   function pointOf(picked: PickedPlace | null): Point | null {
-    if (!picked || !('placeId' in picked.place)) return null
-    const placeId = picked.place.placeId
-    const saved = places.find((place) => place._id === placeId)
-    return saved && saved.lat != null && saved.lon != null ? { lat: saved.lat, lon: saved.lon } : null
+    if (!picked) return null
+    if ('placeId' in picked.place) {
+      const placeId = picked.place.placeId
+      const saved = places.find((place) => place._id === placeId)
+      return saved && saved.lat != null && saved.lon != null ? { lat: saved.lat, lon: saved.lon } : null
+    }
+    const { lat, lon } = picked.place
+    return lat != null && lon != null ? { lat, lon } : null
   }
 
   function legFrom(leg: LegValues) {
@@ -110,11 +115,12 @@ export default function SetupPage() {
         {
           ...legs[0],
           mode,
-          ...(legs[0].estimated ? { distanceKm: null, durationMin: null, estimated: false } : {}),
+          ...(legs[0].estimated ? { distanceKm: null, durationMin: null, distanceUnknown: false, estimated: false } : {}),
         },
       ])
     }
     setErrors({ ...errors, mode: undefined })
+    setSheet({ kind: 'edit', index: 0 })
   }
 
   function handleSheetDone(values: LegValues) {
@@ -202,6 +208,8 @@ export default function SetupPage() {
     }
     const parts = []
     if (leg.durationMin !== null) parts.push(`${leg.durationMin} min`)
+    const grams = legGrams(leg)
+    if (grams !== null) parts.push(`${formatKg(grams)} CO₂e`)
     parts.push(leg.estimated ? 'estimated' : 'entered by you')
     return parts.join(' · ')
   }
@@ -332,6 +340,7 @@ export default function SetupPage() {
           journeyTo={journeyTo}
           suggestedFrom={fromName.trim()}
           fromPoint={pointOf(from)}
+          wording="transport"
           toPoint={pointOf(to)}
           onDone={handleSheetDone}
           onRemove={editing !== null && legs.length > 1 ? () => handleRemove(editing) : undefined}
