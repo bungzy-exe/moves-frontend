@@ -10,11 +10,11 @@ import Banner from '../components/Banner'
 import Button from '../components/Button'
 import Chip from '../components/Chip'
 import LegCard from '../components/LegCard'
-import LegSheet, { type LegValues } from '../components/LegSheet'
+import LegSheet, { type LegDraft, type LegValues } from '../components/LegSheet'
 import PlaceField from '../components/PlaceField'
 import PlacePicker, { type PickedPlace } from '../components/PlacePicker'
 import TimeField from '../components/TimeField'
-import { DAYS, MODES, modeInfo, type Day, type Mode } from '../data/modes'
+import { DAYS,  modeInfo, type Day } from '../data/modes'
 import './SetupPage.css'
 import { formatKg, legGrams } from '../data/emissions'
 
@@ -80,7 +80,18 @@ export default function SetupPage() {
     return leg.sameAsJourney ? journeyTo : leg.toName
   }
 
-  function newLegValues(): LegValues {
+  function newLegValues(): LegDraft {
+    if (legs.length === 0) {
+      return {
+        mode: null,
+        sameAsJourney: true,
+        fromName: '',
+        toName: '',
+        distanceKm: null,
+        durationMin: null,
+        distanceUnknown: false,
+      }
+    }
     const previous = legs[legs.length - 1]
     const startsAt = previous && !previous.sameAsJourney ? previous.toName : fromName.trim()
     return {
@@ -96,33 +107,6 @@ export default function SetupPage() {
 
   function toggleDay(day: Day) {
     setDays(days.includes(day) ? days.filter((item) => item !== day) : [...days, day])
-  }
-
-  function chooseMode(mode: Mode) {
-    if (legs.length === 0) {
-      setLegs([
-        {
-          key: nextKey++,
-          mode,
-          sameAsJourney: true,
-          fromName: '',
-          toName: '',
-          distanceKm: null,
-          durationMin: null,
-          distanceUnknown: false,
-        },
-      ])
-    } else {
-      setLegs([
-        {
-          ...legs[0],
-          mode,
-          ...(legs[0].estimated ? { distanceKm: null, durationMin: null, estimated: false } : {}),
-        },
-      ])
-    }
-    setErrors({ ...errors, mode: undefined })
-    setSheet({ kind: 'edit', index: 0 })
   }
 
   function handleSheetDone(values: LegValues) {
@@ -199,20 +183,20 @@ export default function SetupPage() {
     }
   }
 
-  function cardTitle(leg: Leg) {
+  function cardTitle(leg: Leg, index: number) {
     const label = modeInfo(leg.mode).label
-    return leg.distanceKm !== null ? `${label} · ${formatKm(leg.distanceKm)}` : label
+    const base = leg.distanceKm !== null ? `${label} · ${formatKm(leg.distanceKm)}` : label
+    return `${index + 1}. ${base}`
   }
 
   function cardDetail(leg: Leg) {
-    if (leg.distanceKm === null && leg.durationMin === null) {
-      return `${legFrom(leg)} → ${legTo(leg)}`
-    }
     const parts = []
     if (leg.durationMin !== null) parts.push(`${leg.durationMin} min`)
     const grams = legGrams(leg)
     if (grams !== null) parts.push(`${formatKg(grams)} CO₂e`)
-    parts.push(leg.estimated ? 'estimated' : 'entered by you')
+    if (leg.distanceKm !== null) {
+      parts.push(leg.estimated ? 'distance estimated' : 'distance entered by you')
+    }
     return parts.join(' · ')
   }
 
@@ -290,41 +274,32 @@ export default function SetupPage() {
 
           <fieldset className="setup__group">
             <legend className="setup__group-label">How you usually travel</legend>
-            {legs.length <= 1 && (
-              <div className="setup__chips">
-                {MODES.map((item) => (
-                  <Chip
-                    key={item.id}
-                    label={item.label}
-                    icon={item.icon}
-                    selected={legs[0]?.mode === item.id}
-                    onClick={() => chooseMode(item.id)}
-                  />
-                ))}
-              </div>
-            )}
+            <p className="setup__hint">
+              {legs.length === 0
+                ? 'Add each transport in the order you use it, for example walk, train.'
+                : 'Used more than one? Add each in order, for example walk, train, walk.'}
+            </p>
             {errors.mode && <p className="setup__error">{errors.mode}</p>}
             {legs.map((leg, index) => (
               <LegCard
                 key={leg.key}
                 mode={leg.mode}
-                title={cardTitle(leg)}
-                detail={cardDetail(leg)}
+                title={cardTitle(leg, index)}
+                detail={`${legFrom(leg)} → ${legTo(leg)}`}
+                extra={cardDetail(leg)}
                 onClick={() => setSheet({ kind: 'edit', index })}
               />
             ))}
-            {legs.length > 0 && (
-              <div>
-                <Button
-                  variant="secondary"
-                  size="small"
-                  icon={plusIcon}
-                  onClick={() => setSheet({ kind: 'add' })}
-                >
-                  Add transport
-                </Button>
-              </div>
-            )}
+            <div>
+              <Button
+                variant="secondary"
+                size="small"
+                icon={plusIcon}
+                onClick={() => setSheet({ kind: 'add' })}
+              >
+                Add transport
+              </Button>
+            </div>
           </fieldset>
         </div>
 

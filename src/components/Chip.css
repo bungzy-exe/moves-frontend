@@ -1,16 +1,17 @@
 .chip {
   display: inline-flex;
   align-items: center;
-  gap: 6px;
-  height: 32px;
+  gap: 4px;
+  height: 36px;
   padding: 0 12px;
-  border: 1px solid transparent;
+  border: 1.5px solid transparent;
   border-radius: var(--moves-radius-full);
   background: var(--moves-color-bg-surface);
   font-family: inherit;
   font-size: 13px;
   font-weight: 500;
   line-height: 16px;
+  letter-spacing: 0.13px;
   color: var(--moves-color-text-primary);
   cursor: pointer;
 }

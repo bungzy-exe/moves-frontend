@@ -59,7 +59,7 @@ export default function RecordedJourneyRow({ journey, modes, href, linkState }: 
           {grams === null ? 'not included' : formatKg(grams)}
         </span>
       )}
-      {href && <img src={chevronRight} alt="" width={20} height={20} />}
+      {href && <img src={chevronRight} alt="" width={6} height={11} />}
     </>
   )
 

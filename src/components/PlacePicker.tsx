@@ -143,7 +143,7 @@ export default function PlacePicker({
                 {found.map((item) => (
                   <li key={`${item.lat},${item.lon},${item.label}`}>
                     <button type="button" className="place-picker__row" onClick={() => chooseFound(item)}>
-                      <img src={placeIcon} alt="" width={24} height={24} />
+                      <img src={placeIcon} alt="" width={20} height={20} />
                       <span className="place-picker__text">
                         <span className="place-picker__name">{item.label}</span>
                       </span>
@@ -176,7 +176,7 @@ export default function PlacePicker({
               Selected place
             </h3>
             <div className="place-picker__row place-picker__row--static">
-              <img src={placeIcon} alt="" width={24} height={24} />
+              <img src={placeIcon} alt="" width={20} height={20} />
               <span className="place-picker__text">
                 <span className="place-picker__name">{chosen.label}</span>
               </span>
@@ -234,7 +234,7 @@ export default function PlacePicker({
                 {matches.map((place) => (
                   <li key={place._id}>
                     <button type="button" className="place-picker__row" onClick={() => pickSaved(place)}>
-                      <img src={placeIcon} alt="" width={24} height={24} />
+                      <img src={placeIcon} alt="" width={20} height={20} />
                       <span className="place-picker__text">
                         <span className="place-picker__name">{place.name}</span>
                         {place.address && <span className="place-picker__detail">{place.address}</span>}
@@ -274,7 +274,7 @@ export default function PlacePicker({
               Selected place
             </h3>
             <div className="place-picker__row place-picker__row--static">
-              <img src={placeIcon} alt="" width={24} height={24} />
+              <img src={placeIcon} alt="" width={20} height={20} />
               <span className="place-picker__text">
                 <span className="place-picker__name">{newName}</span>
               </span>

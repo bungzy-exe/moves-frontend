@@ -261,7 +261,7 @@ export default function MyPlacesPage() {
                 {results.map((found) => (
                   <li key={`${found.lat},${found.lon},${found.label}`}>
                     <button type="button" className="my-places__result" onClick={() => pick(found)}>
-                      <img src={placeIcon} alt="" width={24} height={24} />
+                      <img src={placeIcon} alt="" width={20} height={20} />
                       <span className="my-places__name">{found.label}</span>
                     </button>
                   </li>
@@ -344,7 +344,7 @@ export default function MyPlacesPage() {
                 {places.map((place) => (
                   <li key={place._id} className="my-places__item">
                     <button type="button" className="my-places__result" onClick={() => openEditor(place)}>
-                      <img src={placeIcon} alt="" width={24} height={24} />
+                      <img src={placeIcon} alt="" width={20} height={20} />
                       <span className="my-places__text">
                         <span className="my-places__name">{place.name}</span>
                         {place.address && <span className="my-places__address">{place.address}</span>}

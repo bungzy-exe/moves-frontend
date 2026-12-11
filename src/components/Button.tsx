@@ -26,7 +26,7 @@ export default function Button({
   const className = `button button--${variant} button--${size}`
   const content = (
     <>
-      {icon && <img src={icon} alt="" width={20} height={20} />}
+      {icon && <img className="button__icon" src={icon} alt="" />}
       {children}
     </>
   )

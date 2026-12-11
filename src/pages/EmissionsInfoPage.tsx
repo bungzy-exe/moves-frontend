@@ -80,7 +80,7 @@ export default function EmissionsInfoPage() {
         </section>
 
         <Link className="info-page__link" to="/methods">
-          <img src={chevronRight} alt="" width={20} height={20} />
+          <img src={chevronRight} alt="" width={6} height={11} />
           Methods and sources
         </Link>
       </main>

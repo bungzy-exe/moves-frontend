@@ -69,7 +69,7 @@ export default function AnswerCard({
             Usual{journey.startTime ? ` · ${journey.startTime}` : ''}
           </p>
         </div>
-          <img className="answer-card__chevron" src={chevronRight} alt="" width={20} height={20} />
+          <img className="answer-card__chevron" src={chevronRight} alt="" width={6} height={11} />
         </Link>
       ) : (
         <div className="answer-card__head">

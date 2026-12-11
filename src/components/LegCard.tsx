@@ -31,7 +31,7 @@ export default function LegCard({ mode, title, detail, extra, aside, invalid, on
         {extra && <span className="leg-card__detail">{extra}</span>}
       </span>
       {aside && <span className="leg-card__aside">{aside}</span>}
-      <img src={chevronRight} alt="" width={20} height={20} />
+      <img src={chevronRight} alt="" width={6} height={11} />
     </button>
   )
 }

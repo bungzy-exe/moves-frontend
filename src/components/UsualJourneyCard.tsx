@@ -40,7 +40,7 @@ export default function UsualJourneyCard({ journey, href }: UsualJourneyCardProp
     return (
       <Link className="usual-card usual-card--link" to={href}>
         {content}
-        <img className="usual-card__chevron" src={chevronRight} alt="" width={20} height={20} />
+        <img className="usual-card__chevron" src={chevronRight} alt="" width={6} height={11} />
       </Link>
     )
   }
