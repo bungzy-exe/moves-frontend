@@ -1,19 +1,22 @@
 import { useEffect, useRef, useState, type FormEvent } from 'react'
 import { useNavigate } from 'react-router'
 import { getCurrentUser } from '../api/auth'
+import { listPlaces, type Place } from '../api/places'
+import type { Point } from '../api/routing'
 import { saveUsualJourney } from '../api/usualJourneys'
 import plusIcon from '../assets/icon-plus.svg'
-import searchIcon from '../assets/icon-search.svg'
 import BackButton from '../components/BackButton'
 import Banner from '../components/Banner'
 import Button from '../components/Button'
 import Chip from '../components/Chip'
 import LegCard from '../components/LegCard'
-import LegSheet, { type LegValues } from '../components/LegSheet'
-import TextField from '../components/TextField'
+import LegSheet, { type LegDraft, type LegValues } from '../components/LegSheet'
+import PlaceField from '../components/PlaceField'
+import PlacePicker, { type PickedPlace } from '../components/PlacePicker'
 import TimeField from '../components/TimeField'
-import { DAYS, MODES, modeInfo, type Day, type Mode } from '../data/modes'
+import { DAYS,  modeInfo, type Day } from '../data/modes'
 import './SetupPage.css'
+import { formatKg, legGrams } from '../data/emissions'
 
 type FieldErrors = { from?: string; to?: string; mode?: string }
 
@@ -29,11 +32,13 @@ function formatKm(km: number) {
 
 export default function SetupPage() {
   const navigate = useNavigate()
-  const fromRef = useRef<HTMLInputElement>(null)
-  const toRef = useRef<HTMLInputElement>(null)
+  const fromRef = useRef<HTMLButtonElement>(null)
+  const toRef = useRef<HTMLButtonElement>(null)
 
-  const [fromName, setFromName] = useState('')
-  const [toName, setToName] = useState('')
+  const [from, setFrom] = useState<PickedPlace | null>(null)
+  const [to, setTo] = useState<PickedPlace | null>(null)
+  const fromName = from?.name ?? ''
+  const toName = to?.name ?? ''
   const [startTime, setStartTime] = useState('')
   const [days, setDays] = useState<Day[]>([])
   const [legs, setLegs] = useState<Leg[]>([])
@@ -41,15 +46,31 @@ export default function SetupPage() {
   const [errors, setErrors] = useState<FieldErrors>({})
   const [unreachable, setUnreachable] = useState(false)
   const [saving, setSaving] = useState(false)
+  const [places, setPlaces] = useState<Place[]>([])
+  const [picking, setPicking] = useState<'from' | 'to' | null>(null)
 
   useEffect(() => {
     getCurrentUser().then((user) => {
       if (!user) navigate('/login', { replace: true })
     })
+    listPlaces().then((result) => {
+      if (result.status === 'ok') setPlaces(result.places)
+    })
   }, [navigate])
 
   const journeyFrom = fromName.trim() || 'From'
   const journeyTo = toName.trim() || 'To'
+
+  function pointOf(picked: PickedPlace | null): Point | null {
+    if (!picked) return null
+    if ('placeId' in picked.place) {
+      const placeId = picked.place.placeId
+      const saved = places.find((place) => place._id === placeId)
+      return saved && saved.lat != null && saved.lon != null ? { lat: saved.lat, lon: saved.lon } : null
+    }
+    const { lat, lon } = picked.place
+    return lat != null && lon != null ? { lat, lon } : null
+  }
 
   function legFrom(leg: LegValues) {
     return leg.sameAsJourney ? journeyFrom : leg.fromName
@@ -59,7 +80,18 @@ export default function SetupPage() {
     return leg.sameAsJourney ? journeyTo : leg.toName
   }
 
-  function newLegValues(): LegValues {
+  function newLegValues(): LegDraft {
+    if (legs.length === 0) {
+      return {
+        mode: null,
+        sameAsJourney: true,
+        fromName: '',
+        toName: '',
+        distanceKm: null,
+        durationMin: null,
+        distanceUnknown: false,
+      }
+    }
     const previous = legs[legs.length - 1]
     const startsAt = previous && !previous.sameAsJourney ? previous.toName : fromName.trim()
     return {
@@ -69,30 +101,12 @@ export default function SetupPage() {
       toName: '',
       distanceKm: null,
       durationMin: null,
+      distanceUnknown: false,
     }
   }
 
   function toggleDay(day: Day) {
     setDays(days.includes(day) ? days.filter((item) => item !== day) : [...days, day])
-  }
-
-  function chooseMode(mode: Mode) {
-    if (legs.length === 0) {
-      setLegs([
-        {
-          key: nextKey++,
-          mode,
-          sameAsJourney: true,
-          fromName: '',
-          toName: '',
-          distanceKm: null,
-          durationMin: null,
-        },
-      ])
-    } else {
-      setLegs([{ ...legs[0], mode }])
-    }
-    setErrors({ ...errors, mode: undefined })
   }
 
   function handleSheetDone(values: LegValues) {
@@ -108,6 +122,18 @@ export default function SetupPage() {
   function handleRemove(index: number) {
     setLegs(legs.filter((_, i) => i !== index))
     setSheet({ kind: 'closed' })
+  }
+
+  function handlePick(picked: PickedPlace) {
+    if (picking === 'from') {
+      setFrom(picked)
+      setErrors({ ...errors, from: undefined })
+    }
+    if (picking === 'to') {
+      setTo(picked)
+      setErrors({ ...errors, to: undefined })
+    }
+    setPicking(null)
   }
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
@@ -129,12 +155,12 @@ export default function SetupPage() {
       toRef.current?.focus()
       return
     }
-    if (newErrors.mode) return
+    if (newErrors.mode || !from || !to) return
 
     setSaving(true)
     const result = await saveUsualJourney({
-      from: { name: fromName.trim() },
-      to: { name: toName.trim() },
+      from: from.place,
+      to: to.place,
       startTime: startTime || null,
       days: DAYS.map((day) => day.id).filter((day) => days.includes(day)),
       legs: legs.map((leg) => ({
@@ -143,7 +169,7 @@ export default function SetupPage() {
         toName: legTo(leg),
         distanceKm: leg.distanceKm,
         durationMin: leg.durationMin,
-        distanceSource: leg.distanceKm !== null ? 'entered' : null,
+        distanceSource: leg.distanceKm !== null ? (leg.estimated ? 'estimated' : 'entered') : null,
       })),
     })
     setSaving(false)
@@ -157,18 +183,20 @@ export default function SetupPage() {
     }
   }
 
-  function cardTitle(leg: Leg) {
+  function cardTitle(leg: Leg, index: number) {
     const label = modeInfo(leg.mode).label
-    return leg.distanceKm !== null ? `${label} · ${formatKm(leg.distanceKm)}` : label
+    const base = leg.distanceKm !== null ? `${label} · ${formatKm(leg.distanceKm)}` : label
+    return `${index + 1}. ${base}`
   }
 
   function cardDetail(leg: Leg) {
-    if (leg.distanceKm === null && leg.durationMin === null) {
-      return `${legFrom(leg)} → ${legTo(leg)}`
-    }
     const parts = []
     if (leg.durationMin !== null) parts.push(`${leg.durationMin} min`)
-    parts.push('entered by you')
+    const grams = legGrams(leg)
+    if (grams !== null) parts.push(`${formatKg(grams)} CO₂e`)
+    if (leg.distanceKm !== null) {
+      parts.push(leg.estimated ? 'distance estimated' : 'distance entered by you')
+    }
     return parts.join(' · ')
   }
 
@@ -204,33 +232,21 @@ export default function SetupPage() {
           )}
 
           <div className="setup__fields">
-            <TextField
+            <PlaceField
               id="from"
               label="From"
-              placeholder="Choose a place"
-              leadingIcon={searchIcon}
+              value={from?.name ?? null}
               error={errors.from}
-              readOnly={saving}
-              inputRef={fromRef}
-              value={fromName}
-              onChange={(value) => {
-                setFromName(value)
-                setErrors({ ...errors, from: undefined })
-              }}
+              buttonRef={fromRef}
+              onClick={() => setPicking('from')}
             />
-            <TextField
+            <PlaceField
               id="to"
               label="To"
-              placeholder="Choose a place"
-              leadingIcon={searchIcon}
+              value={to?.name ?? null}
               error={errors.to}
-              readOnly={saving}
-              inputRef={toRef}
-              value={toName}
-              onChange={(value) => {
-                setToName(value)
-                setErrors({ ...errors, to: undefined })
-              }}
+              buttonRef={toRef}
+              onClick={() => setPicking('to')}
             />
             <TimeField
               id="start"
@@ -258,41 +274,32 @@ export default function SetupPage() {
 
           <fieldset className="setup__group">
             <legend className="setup__group-label">How you usually travel</legend>
-            {legs.length <= 1 && (
-              <div className="setup__chips">
-                {MODES.map((item) => (
-                  <Chip
-                    key={item.id}
-                    label={item.label}
-                    icon={item.icon}
-                    selected={legs[0]?.mode === item.id}
-                    onClick={() => chooseMode(item.id)}
-                  />
-                ))}
-              </div>
-            )}
+            <p className="setup__hint">
+              {legs.length === 0
+                ? 'Add each transport in the order you use it, for example walk, train.'
+                : 'Used more than one? Add each in order, for example walk, train, walk.'}
+            </p>
             {errors.mode && <p className="setup__error">{errors.mode}</p>}
             {legs.map((leg, index) => (
               <LegCard
                 key={leg.key}
                 mode={leg.mode}
-                title={cardTitle(leg)}
-                detail={cardDetail(leg)}
+                title={cardTitle(leg, index)}
+                detail={`${legFrom(leg)} → ${legTo(leg)}`}
+                extra={cardDetail(leg)}
                 onClick={() => setSheet({ kind: 'edit', index })}
               />
             ))}
-            {legs.length > 0 && (
-              <div>
-                <Button
-                  variant="secondary"
-                  size="small"
-                  icon={plusIcon}
-                  onClick={() => setSheet({ kind: 'add' })}
-                >
-                  Add another journey
-                </Button>
-              </div>
-            )}
+            <div>
+              <Button
+                variant="secondary"
+                size="small"
+                icon={plusIcon}
+                onClick={() => setSheet({ kind: 'add' })}
+              >
+                Add transport
+              </Button>
+            </div>
           </fieldset>
         </div>
 
@@ -304,14 +311,27 @@ export default function SetupPage() {
       {sheet.kind !== 'closed' && (
         <LegSheet
           open
-          title={sheet.kind === 'add' ? 'Add a journey' : 'Edit journey'}
+          title={sheet.kind === 'add' ? 'Add transport' : 'Edit transport'}
           initial={editing !== null ? legs[editing] : newLegValues()}
           journeyFrom={journeyFrom}
           journeyTo={journeyTo}
           suggestedFrom={fromName.trim()}
+          fromPoint={pointOf(from)}
+          wording="transport"
+          toPoint={pointOf(to)}
           onDone={handleSheetDone}
           onRemove={editing !== null && legs.length > 1 ? () => handleRemove(editing) : undefined}
           onClose={() => setSheet({ kind: 'closed' })}
+        />
+      )}
+      {picking && (
+        <PlacePicker
+          title={picking === 'from' ? 'From' : 'To'}
+          places={places}
+          nameOnly
+          addsToMyPlaces
+          onPick={handlePick}
+          onClose={() => setPicking(null)}
         />
       )}
     </div>

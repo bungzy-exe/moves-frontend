@@ -29,6 +29,7 @@ export default function MyPlacesPage() {
   const [deleteError, setDeleteError] = useState<string | null>(null)
   const [name, setName] = useState('')
   const [nameError, setNameError] = useState<string | undefined>()
+  const [locationError, setLocationError] = useState<string | undefined>()
   const [query, setQuery] = useState('')
   const [results, setResults] = useState<FoundPlace[] | null>(null)
   const [picked, setPicked] = useState<FoundPlace | null>(null)
@@ -62,6 +63,7 @@ export default function MyPlacesPage() {
     setSearchFailed(false)
     setSaveFailed(false)
     setDeleteError(null)
+    setLocationError(undefined)
     setEditing(true)
   }
 
@@ -102,13 +104,18 @@ export default function MyPlacesPage() {
       return
     }
 
+    if (!picked) {
+      setLocationError('Search and pick a place, so Moves has an approximate point to work with.')
+      return
+    }
+
     setSaving(true)
     setSaveFailed(false)
     const input = {
       name: trimmed,
-      address: picked?.label ?? (query.trim() || null),
-      lat: picked?.lat ?? null,
-      lon: picked?.lon ?? null,
+      address: picked.label,
+      lat: picked.lat,
+      lon: picked.lon,
     }
     const result = editingId ? await updatePlace(editingId, input) : await createPlace(input)
     setSaving(false)
@@ -177,7 +184,7 @@ export default function MyPlacesPage() {
             disabled={saving}
             onClick={() => setEditing(false)}
           >
-            <img src={closeIcon} alt="" width={24} height={24} />
+            <img src={closeIcon} alt="" width={44} height={44} />
           </button>
             <h1 className="my-places__bar-title">{editingId ? 'Edit place' : 'New place'}</h1>
         </header>
@@ -205,21 +212,21 @@ export default function MyPlacesPage() {
               <TextField
                 id="place-search"
                 label="Location"
-                placeholder="Search a place (optional)"
+                placeholder="Search a place"
+                error={locationError}
                 leadingIcon={searchIcon}
                 autoComplete="off"
                 readOnly={saving}
                 helper={
                   picked
                     ? `Approximate point saved: ${picked.lat.toFixed(3)}° N, ${picked.lon.toFixed(3)}° E (about 100 m). Moves keeps only this rounded point, not the exact address.`
-                    : query.trim()
-                      ? 'Saved as text only, without a point on the map. Tap Search and pick a result to also save an approximate point (about 100 m).'
-                      : 'Search by Photon (OpenStreetMap data). Nothing is looked up until you tap Search. Moves keeps only an approximate point (about 100 m).'
+                    : 'Tap Search, then pick the closest result. Moves needs an approximate point (about 100 m) to estimate distances. Nothing is looked up until you tap Search.'
                 }
                 value={query}
                 onChange={(value) => {
                   setQuery(value.slice(0, 100))
                   setPicked(null)
+                  setLocationError(undefined)
                   setResults(null)
                   setSearchFailed(false)
                 }}
@@ -239,13 +246,13 @@ export default function MyPlacesPage() {
             {searchFailed && (
               <Banner
                 title="Search isn’t available"
-                body="You can still save the place with a name only. Try the search again later."
+                body="Try the search again in a moment. A place needs an approximate point, so it can’t be saved without one."
               />
             )}
 
             {results && results.length === 0 && (
               <p className="my-places__note">
-                No result for “{query.trim()}”. Try another spelling, or save the place with a name only.
+                No result for “{query.trim()}”. Try a street, a district or the town nearby: an approximate point is enough.
               </p>
             )}
 
@@ -254,7 +261,7 @@ export default function MyPlacesPage() {
                 {results.map((found) => (
                   <li key={`${found.lat},${found.lon},${found.label}`}>
                     <button type="button" className="my-places__result" onClick={() => pick(found)}>
-                      <img src={placeIcon} alt="" width={24} height={24} />
+                      <img src={placeIcon} alt="" width={20} height={20} />
                       <span className="my-places__name">{found.label}</span>
                     </button>
                   </li>
@@ -337,7 +344,7 @@ export default function MyPlacesPage() {
                 {places.map((place) => (
                   <li key={place._id} className="my-places__item">
                     <button type="button" className="my-places__result" onClick={() => openEditor(place)}>
-                      <img src={placeIcon} alt="" width={24} height={24} />
+                      <img src={placeIcon} alt="" width={20} height={20} />
                       <span className="my-places__text">
                         <span className="my-places__name">{place.name}</span>
                         {place.address && <span className="my-places__address">{place.address}</span>}

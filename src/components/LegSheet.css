@@ -13,7 +13,7 @@
   font-size: 11px;
   font-weight: 500;
   line-height: 16px;
-  letter-spacing: 0.6px;
+  letter-spacing: 0.88px;
   text-transform: uppercase;
   color: var(--moves-color-text-secondary);
 }
@@ -48,6 +48,7 @@
   font-size: 16px;
   line-height: 24px;
   color: var(--moves-color-text-secondary);
+  border: 1px solid var(--moves-color-action-disabled-bg);
 }
 
 .leg-sheet__numbers {
@@ -143,8 +144,8 @@
 }
 
 .leg-sheet__help {
-  font-size: 13px;
-  line-height: 18px;
+  font-size: 14px;
+  line-height: 20px;
   color: var(--moves-color-text-secondary);
 }
 
@@ -181,4 +182,19 @@
 .leg-sheet__move:focus-visible {
   outline: 2px solid var(--moves-color-border-focus);
   outline-offset: 2px;
+}
+
+.leg-sheet__estimate {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--moves-space-xs);
+}
+
+.leg-sheet__estimate .leg-sheet__hint {
+  margin-top: 0;
+}
+
+.leg-sheet__remove:only-child {
+  margin: 0 auto;
 }

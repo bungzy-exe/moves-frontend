@@ -111,7 +111,7 @@ export default function DaysToRecordPage() {
                       <span className="days-to-record__date">{formatDayTitle(day.date)}</span>
                       <span className="days-to-record__detail">{dayDetail(day)}</span>
                     </span>
-                    <img src={chevronRight} alt="" width={20} height={20} />
+                    <img src={chevronRight} alt="" width={6} height={11} />
                   </Link>
                 </li>
               ))}

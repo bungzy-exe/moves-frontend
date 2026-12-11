@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import type { Place } from '../api/places'
+import { canEstimate, estimateRoute, type Point } from '../api/routing'
 import searchIcon from '../assets/icon-search.svg'
 import { formatKg, GRAMS_PER_KM, legGrams, PROVISIONAL_MODES } from '../data/emissions'
 import { MODES, modeInfo, type Mode } from '../data/modes'
@@ -18,6 +19,8 @@ export type LegValues = {
   toName: string
   distanceKm: number | null
   durationMin: number | null
+  estimated?: boolean
+  distanceUnknown?: boolean
 }
 
 export type LegDraft = Omit<LegValues, 'mode'> & { mode: Mode | null }
@@ -33,6 +36,8 @@ type LegSheetProps = {
   onRemove?: () => void
   onMoveUp?: () => void
   places?: Place[]
+  fromPoint?: Point | null
+  toPoint?: Point | null
   pickerTitle?: string
   onClose: () => void
   wording?: 'part' | 'transport'
@@ -73,6 +78,8 @@ export default function LegSheet({
   onRemove,
   onMoveUp,
   places,
+  fromPoint,
+  toPoint,
   pickerTitle = 'Transport',
   onClose,
   wording = 'part',
@@ -87,12 +94,31 @@ export default function LegSheet({
   const [duration, setDuration] = useState(initial.durationMin?.toString() ?? '')
   const [picking, setPicking] = useState<'from' | 'to' | null>(null)
   const [errors, setErrors] = useState<{ distance?: string; duration?: string }>({})
+  const [estimating, setEstimating] = useState(false)
+  const [estimated, setEstimated] = useState(initial.estimated ?? false)
+  const [estimateNote, setEstimateNote] = useState<string | null>(null)
   const askUnknown = wording === 'transport'
   const [unknown, setUnknown] = useState(
-    askUnknown && initial.mode !== null && initial.distanceKm === null,
+    initial.distanceUnknown ?? (askUnknown && initial.mode !== null && initial.distanceKm === null),
   )
 
   const ready = mode !== null && (sameAsJourney || (fromName.trim() !== '' && toName.trim() !== ''))
+
+    async function handleEstimate() {
+    if (!mode || !fromPoint || !toPoint || estimating) return
+    setEstimating(true)
+    setEstimateNote(null)
+    const result = await estimateRoute(mode, fromPoint, toPoint)
+    setEstimating(false)
+    if (result.status === 'ok') {
+      setDistance(result.estimate.distanceKm.toString())
+      setDuration(result.estimate.durationMin.toString())
+      setEstimated(true)
+      setErrors({})
+    } else {
+      setEstimateNote('Couldn’t estimate the route. Enter the distance yourself.')
+    }
+  }
 
   function handleDone() {
     if (!mode) return
@@ -118,6 +144,7 @@ export default function LegSheet({
       toName: sameAsJourney ? '' : toName.trim(),
       distanceKm: unknown || distanceKm === 'invalid' ? null : distanceKm,
       durationMin: durationMin === 'invalid' || durationMin === null ? null : Math.round(durationMin),
+      estimated, distanceUnknown: unknown,
     })
   }
 
@@ -157,7 +184,14 @@ export default function LegSheet({
               label={item.label}
               icon={item.icon}
               selected={mode === item.id}
-              onClick={() => setMode(item.id)}
+              onClick={() => {
+                setMode(item.id)
+                if (estimated) {
+                  setEstimated(false)
+                  setDistance('')
+                  setDuration('')
+                }
+              }}
             />
           ))}
         </div>
@@ -216,8 +250,10 @@ export default function LegSheet({
           error={errors.distance}
           value={unknown ? '' : distance}
           readOnly={unknown}
+          dimmed={unknown}
           onChange={(value) => {
             setDistance(value)
+            setEstimated(false)
             if (errors.distance) setErrors({ ...errors, distance: undefined })
           }}
         />
@@ -231,6 +267,37 @@ export default function LegSheet({
           onChange={setDuration}
         />
       </div>
+      {sameAsJourney && mode !== null && !unknown && fromPoint !== undefined && toPoint !== undefined && (
+        <div className="leg-sheet__estimate">
+          {canEstimate(mode) && fromPoint && toPoint ? (
+            <>
+              <Button variant="secondary" size="small" disabled={estimating} onClick={handleEstimate}>
+                {estimating ? 'Estimating…' : 'Estimate distance'}
+              </Button>
+              <p className="leg-sheet__hint">
+                {estimated
+                  ? 'Estimated route from OSRM on OpenStreetMap data, between the approximate saved points (about 100 m). Change the numbers if you know better.'
+                  : 'Tap to look up the route. This sends the two approximate points to an online routing service (OSRM, OpenStreetMap data).'}
+              </p>
+              {estimateNote && <p className="leg-sheet__hint">{estimateNote}</p>}
+            </>
+          ) : (
+            <p className="leg-sheet__hint">
+              {canEstimate(mode)
+                ? 'Enter the distance yourself: no point is saved for one of these places.'
+                : 'No free routing service for this transport. Enter the distance yourself.'}
+            </p>
+          )}
+        </div>
+      )}
+      {!sameAsJourney && mode !== null && !unknown && fromPoint !== undefined && (
+        <div className="leg-sheet__estimate">
+          <p className="leg-sheet__hint">
+            This transport has its own From and To, so Moves can’t estimate the distance. Enter it
+            yourself, or tick Distance unknown if you don’t know it.
+          </p>
+        </div>
+      )}
       {askUnknown ? (
         <>
           <label className="leg-sheet__check">
@@ -252,9 +319,7 @@ export default function LegSheet({
             </p>
           )}
         </>
-      ) : (
-        <p className="leg-sheet__hint">Optional. Add them if you know them.</p>
-      )}
+      ) : null}
 
       {wording === 'transport' && mode !== null && (
         <p className="leg-sheet__co2">{co2Line(mode, unknown ? null : readNumber(distance))}</p>

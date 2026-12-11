@@ -350,7 +350,7 @@ function PastDay({ date }: { date: string }) {
               style={{ maskImage: `url("${infoIcon}")`, WebkitMaskImage: `url("${infoIcon}")` }}
             />
             <span>{summary}</span>
-            <img src={chevronRight} alt="" width={20} height={20} />
+            <img src={chevronRight} alt="" width={6} height={11} />
           </Link>
         )}
 

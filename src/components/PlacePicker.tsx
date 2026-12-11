@@ -5,6 +5,7 @@ import plusIcon from '../assets/icon-plus.svg'
 import searchIcon from '../assets/icon-search.svg'
 import type { JourneyPlace } from '../api/journeys'
 import type { Place } from '../api/places'
+import { searchPlaces, type FoundPlace } from '../api/photon'
 import Button from './Button'
 import TextField from './TextField'
 import './PlacePicker.css'
@@ -17,12 +18,26 @@ type PlacePickerProps = {
   onPick: (picked: PickedPlace) => void
   onClose: () => void
   nameOnly?: boolean
+  addsToMyPlaces?: boolean
 }
 
-export default function PlacePicker({ title, places, onPick, onClose, nameOnly = false }: PlacePickerProps) {
+export default function PlacePicker({
+  title,
+  places,
+  onPick,
+  onClose,
+  nameOnly = false,
+  addsToMyPlaces = false,
+}: PlacePickerProps) {
   const dialogRef = useRef<HTMLDialogElement>(null)
   const [query, setQuery] = useState('')
   const [newName, setNewName] = useState<string | null>(null)
+  const [step, setStep] = useState<'list' | 'results' | 'name'>('list')
+  const [found, setFound] = useState<FoundPlace[] | null>(null)
+  const [findFailed, setFindFailed] = useState(false)
+  const [chosen, setChosen] = useState<FoundPlace | null>(null)
+  const [placeName, setPlaceName] = useState('')
+  const [placeNameError, setPlaceNameError] = useState<string | undefined>()
 
   useEffect(() => {
     const dialog = dialogRef.current
@@ -45,7 +60,48 @@ export default function PlacePicker({ title, places, onPick, onClose, nameOnly =
     onPick({ name: place.name, place: { placeId: place._id } })
   }
 
+  async function findAddress(text: string) {
+    setStep('results')
+    setFound(null)
+    setFindFailed(false)
+    const result = await searchPlaces(text)
+    if (result.status === 'ok') {
+      setFound(result.places)
+    } else {
+      setFound([])
+      setFindFailed(true)
+    }
+  }
+
+  function chooseFound(item: FoundPlace) {
+    setChosen(item)
+    setPlaceName(item.label.split(',')[0].slice(0, 60))
+    setPlaceNameError(undefined)
+    setStep('name')
+  }
+
+  function addFound() {
+    if (!chosen) return
+    const trimmed = placeName.trim()
+    if (!trimmed) {
+      setPlaceNameError('Enter a name for this place.')
+      return
+    }
+    if (places.some((place) => place.name.toLowerCase() === trimmed.toLowerCase())) {
+      setPlaceNameError('You already have a place with this name.')
+      return
+    }
+    onPick({
+      name: trimmed,
+      place: { name: trimmed, save: true, address: chosen.label, lat: chosen.lat, lon: chosen.lon },
+    })
+  }
+
   function chooseNew(name: string) {
+    if (addsToMyPlaces) {
+      findAddress(name)
+      return
+    }
     if (nameOnly) onPick({ name, place: { name, save: false } })
     else setNewName(name)
   }
@@ -67,14 +123,89 @@ export default function PlacePicker({ title, places, onPick, onClose, nameOnly =
     >
       <header className="place-picker__bar">
         <button type="button" className="place-picker__close" aria-label="Close" onClick={onClose}>
-          <img src={closeIcon} alt="" width={24} height={24} />
+          <img src={closeIcon} alt="" width={44} height={44} />
         </button>
         <h2 id="place-picker-title" className="place-picker__title">
           {title}
         </h2>
       </header>
 
-      {newName === null ? (
+      {step === 'results' ? (
+        <div className="place-picker__content">
+          <section className="place-picker__section" aria-labelledby="place-picker-found">
+            <h3 id="place-picker-found" className="place-picker__heading">
+              Pick the closest result
+            </h3>
+            {found === null ? (
+              <p className="place-picker__empty">Searching…</p>
+            ) : found.length > 0 ? (
+              <ul className="place-picker__list">
+                {found.map((item) => (
+                  <li key={`${item.lat},${item.lon},${item.label}`}>
+                    <button type="button" className="place-picker__row" onClick={() => chooseFound(item)}>
+                      <img src={placeIcon} alt="" width={20} height={20} />
+                      <span className="place-picker__text">
+                        <span className="place-picker__name">{item.label}</span>
+                      </span>
+                    </button>
+                  </li>
+                ))}
+              </ul>
+            ) : (
+              <p className="place-picker__empty">
+                {findFailed
+                  ? 'Search isn’t available right now. Try again in a moment.'
+                  : `No result for “${typed}”. Try a street, a district or the town nearby: an approximate point is enough.`}
+              </p>
+            )}
+          </section>
+          <p className="place-picker__note">
+            Results come from Photon (OpenStreetMap data). Moves keeps only an approximate point
+            (about 100 m).
+          </p>
+          <div className="place-picker__actions">
+            <Button variant="secondary" onClick={() => setStep('list')}>
+              Back
+            </Button>
+          </div>
+        </div>
+      ) : step === 'name' && chosen ? (
+        <div className="place-picker__content">
+          <section className="place-picker__section" aria-labelledby="place-picker-chosen">
+            <h3 id="place-picker-chosen" className="place-picker__heading">
+              Selected place
+            </h3>
+            <div className="place-picker__row place-picker__row--static">
+              <img src={placeIcon} alt="" width={20} height={20} />
+              <span className="place-picker__text">
+                <span className="place-picker__name">{chosen.label}</span>
+              </span>
+            </div>
+          </section>
+          <TextField
+            id="place-new-name"
+            label="Name"
+            placeholder="For example Home"
+            autoComplete="off"
+            error={placeNameError}
+            value={placeName}
+            onChange={(value) => {
+              setPlaceName(value.slice(0, 60))
+              setPlaceNameError(undefined)
+            }}
+          />
+          <p className="place-picker__note">
+            It will be added to My places with an approximate point (about 100 m).
+          </p>
+          <div className="place-picker__actions">
+            <Button onClick={addFound}>Add to My places and use</Button>
+            <Button variant="secondary" onClick={() => setStep('results')}>
+              Back
+            </Button>
+          </div>
+        </div>
+      ) : newName === null ? (
+
         <div className="place-picker__content">
           <form
             onSubmit={(event) => {
@@ -85,8 +216,8 @@ export default function PlacePicker({ title, places, onPick, onClose, nameOnly =
             <TextField
               id="place-search"
               label="Search"
-              placeholder="Type a place name"
-              helper="Pick one of My places, or type a new name."
+              placeholder="Search an address or place"
+              helper="Nothing is looked up until you tap Search."
               leadingIcon={searchIcon}
               autoComplete="off"
               value={query}
@@ -103,7 +234,7 @@ export default function PlacePicker({ title, places, onPick, onClose, nameOnly =
                 {matches.map((place) => (
                   <li key={place._id}>
                     <button type="button" className="place-picker__row" onClick={() => pickSaved(place)}>
-                      <img src={placeIcon} alt="" width={24} height={24} />
+                      <img src={placeIcon} alt="" width={20} height={20} />
                       <span className="place-picker__text">
                         <span className="place-picker__name">{place.name}</span>
                         {place.address && <span className="place-picker__detail">{place.address}</span>}
@@ -125,10 +256,17 @@ export default function PlacePicker({ title, places, onPick, onClose, nameOnly =
                 New place
               </h3>
               <button type="button" className="place-picker__row" onClick={() => chooseNew(typed)}>
-                <img src={plusIcon} alt="" width={24} height={24} />
+                <img
+                  src={addsToMyPlaces ? placeIcon : plusIcon}
+                  alt=""
+                  width={addsToMyPlaces ? 20 : 12}
+                  height={addsToMyPlaces ? 20 : 12}
+                />
                 <span className="place-picker__text">
                   <span className="place-picker__name">{typed}</span>
-                  <span className="place-picker__detail">Not in My places yet</span>
+                  <span className="place-picker__detail">
+                    {addsToMyPlaces ? 'Search this address and add it to My places' : 'Not in My places yet'}
+                  </span>
                 </span>
               </button>
             </section>
@@ -141,7 +279,7 @@ export default function PlacePicker({ title, places, onPick, onClose, nameOnly =
               Selected place
             </h3>
             <div className="place-picker__row place-picker__row--static">
-              <img src={placeIcon} alt="" width={24} height={24} />
+              <img src={placeIcon} alt="" width={20} height={20} />
               <span className="place-picker__text">
                 <span className="place-picker__name">{newName}</span>
               </span>

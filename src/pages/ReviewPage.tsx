@@ -216,7 +216,7 @@ function DayPanel({ day, onClose }: { day: WeekDay; onClose: () => void }) {
           {title}
         </h2>
         <button type="button" className="review__icon-button" aria-label="Close day" onClick={onClose}>
-          <img src={closeIcon} alt="" width={24} height={24} />
+          <img src={closeIcon} alt="" width={44} height={44} />
         </button>
       </div>
       {body}
@@ -244,7 +244,7 @@ function DayPanel({ day, onClose }: { day: WeekDay; onClose: () => void }) {
       {isToday && (
         <Link className="review__panel-link" to="/today">
           Open Today
-          <img src={chevronRight} alt="" width={20} height={20} />
+          <img src={chevronRight} alt="" width={6} height={11} />
         </Link>
       )}
     </section>
@@ -530,7 +530,7 @@ export default function ReviewPage() {
                     <span className="review__list-title">Journeys {start === currentWeek ? 'this week' : 'in this week'}</span>
                     <span className="review__list-sub">{plural(week.travelled.length, 'recorded journey')}, oldest first</span>
                   </span>
-                  <img src={chevronRight} alt="" width={20} height={20} />
+                  <img src={chevronRight} alt="" width={6} height={11} />
                 </Link>
               </>
             )}
@@ -538,7 +538,7 @@ export default function ReviewPage() {
             <button type="button" className="review__source" onClick={() => setSheet('calc')}>
               <span className="review__source-icon" style={mask(infoIcon)} aria-hidden="true" />
               <span>Estimated · {EMISSION_SOURCE} · How we calculate emissions</span>
-              <img src={chevronRight} alt="" width={20} height={20} />
+              <img src={chevronRight} alt="" width={6} height={11} />
             </button>
           </>
         )}

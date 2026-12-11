@@ -31,7 +31,7 @@ export default function MissingDaysBanner({ dates }: MissingDaysBannerProps) {
         style={{ maskImage: `url("${infoIcon}")`, WebkitMaskImage: `url("${infoIcon}")` }}
       />
       <span className="missing-days__text">{text}</span>
-      <img src={chevronRight} alt="" width={20} height={20} />
+      <img src={chevronRight} alt="" width={6} height={11} />
     </Link>
   )
 }

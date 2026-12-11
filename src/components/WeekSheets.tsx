@@ -14,7 +14,7 @@ function kg(grams: number) {
 function EmissionsLink() {
   return (
     <Link className="info-sheet__link" to="/emissions">
-      <img src={chevronRight} alt="" width={20} height={20} />
+      <img src={chevronRight} alt="" width={6} height={11} />
       How we calculate emissions
     </Link>
   )
