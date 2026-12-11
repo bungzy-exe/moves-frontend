@@ -216,8 +216,8 @@ export default function PlacePicker({
             <TextField
               id="place-search"
               label="Search"
-              placeholder="Type a place name"
-              helper="Pick one of My places, or type a new name."
+              placeholder="Search an address or place"
+              helper="Nothing is looked up until you tap Search."
               leadingIcon={searchIcon}
               autoComplete="off"
               value={query}
@@ -256,7 +256,12 @@ export default function PlacePicker({
                 New place
               </h3>
               <button type="button" className="place-picker__row" onClick={() => chooseNew(typed)}>
-                <img src={addsToMyPlaces ? placeIcon : plusIcon} alt="" width={24} height={24} />
+                <img
+                  src={addsToMyPlaces ? placeIcon : plusIcon}
+                  alt=""
+                  width={addsToMyPlaces ? 20 : 12}
+                  height={addsToMyPlaces ? 20 : 12}
+                />
                 <span className="place-picker__text">
                   <span className="place-picker__name">{typed}</span>
                   <span className="place-picker__detail">

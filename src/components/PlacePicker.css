@@ -76,9 +76,9 @@
 
 .place-picker__row {
   display: grid;
-  grid-template-columns: 24px minmax(0, 1fr);
+  grid-template-columns: 20px minmax(0, 1fr);
   align-items: center;
-  gap: var(--moves-space-lg);
+  gap: var(--moves-space-md);
   width: 100%;
   min-height: 64px;
   padding: var(--moves-space-md) var(--moves-space-xs);
