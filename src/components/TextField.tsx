@@ -13,6 +13,7 @@ type TextFieldProps = {
   autoComplete?: string
   canReveal?: boolean
   readOnly?: boolean
+  dimmed?: boolean
   inputRef?: Ref<HTMLInputElement>
   leadingIcon?: string
   suffix?: string
@@ -31,6 +32,7 @@ export default function TextField({
   autoComplete,
   canReveal = false,
   readOnly = false,
+  dimmed = false,
   inputRef,
   leadingIcon,
   suffix,
@@ -45,7 +47,11 @@ export default function TextField({
   const inputType = type === 'password' && revealed ? 'text' : type
 
   return (
-    <div className={error ? 'text-field text-field--error' : 'text-field'}>
+    <div
+      className={['text-field', error ? 'text-field--error' : '', dimmed ? 'text-field--dimmed' : '']
+        .filter(Boolean)
+        .join(' ')}
+    >
       <label className="text-field__label" htmlFor={id}>
         {label}
       </label>

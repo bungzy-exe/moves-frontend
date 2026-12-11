@@ -184,7 +184,7 @@ export default function MyPlacesPage() {
             disabled={saving}
             onClick={() => setEditing(false)}
           >
-            <img src={closeIcon} alt="" width={24} height={24} />
+            <img src={closeIcon} alt="" width={44} height={44} />
           </button>
             <h1 className="my-places__bar-title">{editingId ? 'Edit place' : 'New place'}</h1>
         </header>

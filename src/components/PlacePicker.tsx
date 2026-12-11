@@ -123,7 +123,7 @@ export default function PlacePicker({
     >
       <header className="place-picker__bar">
         <button type="button" className="place-picker__close" aria-label="Close" onClick={onClose}>
-          <img src={closeIcon} alt="" width={24} height={24} />
+          <img src={closeIcon} alt="" width={44} height={44} />
         </button>
         <h2 id="place-picker-title" className="place-picker__title">
           {title}

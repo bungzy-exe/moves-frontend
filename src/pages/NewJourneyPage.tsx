@@ -471,7 +471,7 @@ export default function NewJourneyPage() {
           aria-label="Close"
           onClick={handleClose}
         >
-          <img src={closeIcon} alt="" width={24} height={24} />
+          <img src={closeIcon} alt="" width={44} height={44} />
         </button>
         <h1 className="new-journey__title">
           {isEdit ? 'Edit journey' : isChange ? `Change for ${pastDay ? 'that day' : 'today'}` : 'New journey'}

@@ -250,6 +250,7 @@ export default function LegSheet({
           error={errors.distance}
           value={unknown ? '' : distance}
           readOnly={unknown}
+          dimmed={unknown}
           onChange={(value) => {
             setDistance(value)
             setEstimated(false)
@@ -287,6 +288,14 @@ export default function LegSheet({
                 : 'No free routing service for this transport. Enter the distance yourself.'}
             </p>
           )}
+        </div>
+      )}
+      {!sameAsJourney && mode !== null && !unknown && fromPoint !== undefined && (
+        <div className="leg-sheet__estimate">
+          <p className="leg-sheet__hint">
+            This transport has its own From and To, so Moves can’t estimate the distance. Enter it
+            yourself, or tick Distance unknown if you don’t know it.
+          </p>
         </div>
       )}
       {askUnknown ? (

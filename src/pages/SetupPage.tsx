@@ -90,6 +90,7 @@ export default function SetupPage() {
       toName: '',
       distanceKm: null,
       durationMin: null,
+      distanceUnknown: false,
     }
   }
 
@@ -108,6 +109,7 @@ export default function SetupPage() {
           toName: '',
           distanceKm: null,
           durationMin: null,
+          distanceUnknown: false,
         },
       ])
     } else {
@@ -115,7 +117,7 @@ export default function SetupPage() {
         {
           ...legs[0],
           mode,
-          ...(legs[0].estimated ? { distanceKm: null, durationMin: null, distanceUnknown: false, estimated: false } : {}),
+          ...(legs[0].estimated ? { distanceKm: null, durationMin: null, estimated: false } : {}),
         },
       ])
     }

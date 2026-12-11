@@ -43,7 +43,7 @@ export default function BottomSheet({ title, open, onClose, children }: BottomSh
             {title}
           </h2>
           <button type="button" className="bottom-sheet__close" aria-label="Close" onClick={onClose}>
-            <img src={closeIcon} alt="" width={24} height={24} />
+            <img src={closeIcon} alt="" width={44} height={44} />
           </button>
         </div>
         {children}

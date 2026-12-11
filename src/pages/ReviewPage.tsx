@@ -216,7 +216,7 @@ function DayPanel({ day, onClose }: { day: WeekDay; onClose: () => void }) {
           {title}
         </h2>
         <button type="button" className="review__icon-button" aria-label="Close day" onClick={onClose}>
-          <img src={closeIcon} alt="" width={24} height={24} />
+          <img src={closeIcon} alt="" width={44} height={44} />
         </button>
       </div>
       {body}

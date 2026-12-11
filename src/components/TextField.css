@@ -99,3 +99,11 @@
   line-height: 24px;
   color: var(--moves-color-text-secondary);
 }
+
+.text-field--dimmed .text-field__control {
+  opacity: 0.5;
+}
+
+.text-field--dimmed .text-field__input {
+  cursor: default;
+}
