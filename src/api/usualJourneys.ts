@@ -10,8 +10,8 @@ export type NewLeg = {
 }
 
 export type NewUsualJourney = {
-  from: { name: string }
-  to: { name: string }
+  from: { placeId: string } | { name: string }
+  to: { placeId: string } | { name: string }
   startTime: string | null
   days: Day[]
   legs: NewLeg[]

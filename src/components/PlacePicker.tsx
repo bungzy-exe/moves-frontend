@@ -17,9 +17,17 @@ type PlacePickerProps = {
   onPick: (picked: PickedPlace) => void
   onClose: () => void
   nameOnly?: boolean
+  addsToMyPlaces?: boolean
 }
 
-export default function PlacePicker({ title, places, onPick, onClose, nameOnly = false }: PlacePickerProps) {
+export default function PlacePicker({
+  title,
+  places,
+  onPick,
+  onClose,
+  nameOnly = false,
+  addsToMyPlaces = false,
+}: PlacePickerProps) {
   const dialogRef = useRef<HTMLDialogElement>(null)
   const [query, setQuery] = useState('')
   const [newName, setNewName] = useState<string | null>(null)
@@ -125,10 +133,12 @@ export default function PlacePicker({ title, places, onPick, onClose, nameOnly =
                 New place
               </h3>
               <button type="button" className="place-picker__row" onClick={() => chooseNew(typed)}>
-                <img src={plusIcon} alt="" width={24} height={24} />
+                <img src={addsToMyPlaces ? placeIcon : plusIcon} alt="" width={24} height={24} />
                 <span className="place-picker__text">
                   <span className="place-picker__name">{typed}</span>
-                  <span className="place-picker__detail">Not in My places yet</span>
+                  <span className="place-picker__detail">
+                    {addsToMyPlaces ? 'Added to My places when you save' : 'Not in My places yet'}
+                  </span>
                 </span>
               </button>
             </section>

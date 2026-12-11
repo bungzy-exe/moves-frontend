@@ -1,16 +1,17 @@
 import { useEffect, useRef, useState, type FormEvent } from 'react'
 import { useNavigate } from 'react-router'
 import { getCurrentUser } from '../api/auth'
+import { listPlaces, type Place } from '../api/places'
 import { saveUsualJourney } from '../api/usualJourneys'
 import plusIcon from '../assets/icon-plus.svg'
-import searchIcon from '../assets/icon-search.svg'
 import BackButton from '../components/BackButton'
 import Banner from '../components/Banner'
 import Button from '../components/Button'
 import Chip from '../components/Chip'
 import LegCard from '../components/LegCard'
 import LegSheet, { type LegValues } from '../components/LegSheet'
-import TextField from '../components/TextField'
+import PlaceField from '../components/PlaceField'
+import PlacePicker, { type PickedPlace } from '../components/PlacePicker'
 import TimeField from '../components/TimeField'
 import { DAYS, MODES, modeInfo, type Day, type Mode } from '../data/modes'
 import './SetupPage.css'
@@ -29,11 +30,13 @@ function formatKm(km: number) {
 
 export default function SetupPage() {
   const navigate = useNavigate()
-  const fromRef = useRef<HTMLInputElement>(null)
-  const toRef = useRef<HTMLInputElement>(null)
+  const fromRef = useRef<HTMLButtonElement>(null)
+  const toRef = useRef<HTMLButtonElement>(null)
 
-  const [fromName, setFromName] = useState('')
-  const [toName, setToName] = useState('')
+  const [from, setFrom] = useState<PickedPlace | null>(null)
+  const [to, setTo] = useState<PickedPlace | null>(null)
+  const fromName = from?.name ?? ''
+  const toName = to?.name ?? ''
   const [startTime, setStartTime] = useState('')
   const [days, setDays] = useState<Day[]>([])
   const [legs, setLegs] = useState<Leg[]>([])
@@ -41,10 +44,15 @@ export default function SetupPage() {
   const [errors, setErrors] = useState<FieldErrors>({})
   const [unreachable, setUnreachable] = useState(false)
   const [saving, setSaving] = useState(false)
+  const [places, setPlaces] = useState<Place[]>([])
+  const [picking, setPicking] = useState<'from' | 'to' | null>(null)
 
   useEffect(() => {
     getCurrentUser().then((user) => {
       if (!user) navigate('/login', { replace: true })
+    })
+    listPlaces().then((result) => {
+      if (result.status === 'ok') setPlaces(result.places)
     })
   }, [navigate])
 
@@ -110,6 +118,18 @@ export default function SetupPage() {
     setSheet({ kind: 'closed' })
   }
 
+  function handlePick(picked: PickedPlace) {
+    if (picking === 'from') {
+      setFrom(picked)
+      setErrors({ ...errors, from: undefined })
+    }
+    if (picking === 'to') {
+      setTo(picked)
+      setErrors({ ...errors, to: undefined })
+    }
+    setPicking(null)
+  }
+
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
     if (saving) return
@@ -129,12 +149,12 @@ export default function SetupPage() {
       toRef.current?.focus()
       return
     }
-    if (newErrors.mode) return
+    if (newErrors.mode || !from || !to) return
 
     setSaving(true)
     const result = await saveUsualJourney({
-      from: { name: fromName.trim() },
-      to: { name: toName.trim() },
+      from: from.place,
+      to: to.place,
       startTime: startTime || null,
       days: DAYS.map((day) => day.id).filter((day) => days.includes(day)),
       legs: legs.map((leg) => ({
@@ -204,33 +224,21 @@ export default function SetupPage() {
           )}
 
           <div className="setup__fields">
-            <TextField
+            <PlaceField
               id="from"
               label="From"
-              placeholder="Choose a place"
-              leadingIcon={searchIcon}
+              value={from?.name ?? null}
               error={errors.from}
-              readOnly={saving}
-              inputRef={fromRef}
-              value={fromName}
-              onChange={(value) => {
-                setFromName(value)
-                setErrors({ ...errors, from: undefined })
-              }}
+              buttonRef={fromRef}
+              onClick={() => setPicking('from')}
             />
-            <TextField
+            <PlaceField
               id="to"
               label="To"
-              placeholder="Choose a place"
-              leadingIcon={searchIcon}
+              value={to?.name ?? null}
               error={errors.to}
-              readOnly={saving}
-              inputRef={toRef}
-              value={toName}
-              onChange={(value) => {
-                setToName(value)
-                setErrors({ ...errors, to: undefined })
-              }}
+              buttonRef={toRef}
+              onClick={() => setPicking('to')}
             />
             <TimeField
               id="start"
@@ -312,6 +320,16 @@ export default function SetupPage() {
           onDone={handleSheetDone}
           onRemove={editing !== null && legs.length > 1 ? () => handleRemove(editing) : undefined}
           onClose={() => setSheet({ kind: 'closed' })}
+        />
+      )}
+      {picking && (
+        <PlacePicker
+          title={picking === 'from' ? 'From' : 'To'}
+          places={places}
+          nameOnly
+          addsToMyPlaces
+          onPick={handlePick}
+          onClose={() => setPicking(null)}
         />
       )}
     </div>
