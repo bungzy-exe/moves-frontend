@@ -182,3 +182,14 @@
   outline: 2px solid var(--moves-color-border-focus);
   outline-offset: 2px;
 }
+
+.leg-sheet__estimate {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--moves-space-sm);
+}
+
+.leg-sheet__estimate .leg-sheet__hint {
+  margin-top: 0;
+}

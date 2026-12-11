@@ -2,6 +2,7 @@ import { useEffect, useRef, useState, type FormEvent } from 'react'
 import { useNavigate } from 'react-router'
 import { getCurrentUser } from '../api/auth'
 import { listPlaces, type Place } from '../api/places'
+import type { Point } from '../api/routing'
 import { saveUsualJourney } from '../api/usualJourneys'
 import plusIcon from '../assets/icon-plus.svg'
 import BackButton from '../components/BackButton'
@@ -59,6 +60,13 @@ export default function SetupPage() {
   const journeyFrom = fromName.trim() || 'From'
   const journeyTo = toName.trim() || 'To'
 
+  function pointOf(picked: PickedPlace | null): Point | null {
+    if (!picked || !('placeId' in picked.place)) return null
+    const placeId = picked.place.placeId
+    const saved = places.find((place) => place._id === placeId)
+    return saved && saved.lat != null && saved.lon != null ? { lat: saved.lat, lon: saved.lon } : null
+  }
+
   function legFrom(leg: LegValues) {
     return leg.sameAsJourney ? journeyFrom : leg.fromName
   }
@@ -98,7 +106,13 @@ export default function SetupPage() {
         },
       ])
     } else {
-      setLegs([{ ...legs[0], mode }])
+      setLegs([
+        {
+          ...legs[0],
+          mode,
+          ...(legs[0].estimated ? { distanceKm: null, durationMin: null, estimated: false } : {}),
+        },
+      ])
     }
     setErrors({ ...errors, mode: undefined })
   }
@@ -163,7 +177,7 @@ export default function SetupPage() {
         toName: legTo(leg),
         distanceKm: leg.distanceKm,
         durationMin: leg.durationMin,
-        distanceSource: leg.distanceKm !== null ? 'entered' : null,
+        distanceSource: leg.distanceKm !== null ? (leg.estimated ? 'estimated' : 'entered') : null,
       })),
     })
     setSaving(false)
@@ -188,7 +202,7 @@ export default function SetupPage() {
     }
     const parts = []
     if (leg.durationMin !== null) parts.push(`${leg.durationMin} min`)
-    parts.push('entered by you')
+    parts.push(leg.estimated ? 'estimated' : 'entered by you')
     return parts.join(' · ')
   }
 
@@ -317,6 +331,8 @@ export default function SetupPage() {
           journeyFrom={journeyFrom}
           journeyTo={journeyTo}
           suggestedFrom={fromName.trim()}
+          fromPoint={pointOf(from)}
+          toPoint={pointOf(to)}
           onDone={handleSheetDone}
           onRemove={editing !== null && legs.length > 1 ? () => handleRemove(editing) : undefined}
           onClose={() => setSheet({ kind: 'closed' })}
