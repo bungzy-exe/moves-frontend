@@ -13,6 +13,8 @@ import { searchPlaces, type FoundPlace } from '../api/photon'
 import searchIcon from '../assets/icon-search.svg'
 import { listUsualJourneys, type UsualJourney } from '../api/usualJourneys'
 import ConfirmDialog from '../components/ConfirmDialog'
+import editIcon from '../assets/icon-edit.svg'
+import trashIcon from '../assets/icon-trash.svg'
 
 
 export default function MyPlacesPage() {
@@ -131,6 +133,19 @@ export default function MyPlacesPage() {
         (journey) => journey.fromPlaceId._id === editingId || journey.toPlaceId._id === editingId,
       )
     : []
+
+      function askDelete(place: Place) {
+    setEditingId(place._id)
+    setName(place.name)
+    setDeleteError(null)
+    setConfirmDelete(true)
+  }
+
+  function isUsed(place: Place) {
+    return usual.some(
+      (journey) => journey.fromPlaceId._id === place._id || journey.toPlaceId._id === place._id,
+    )
+  }
 
   async function handleDelete() {
     if (!editingId || deleting) return
@@ -314,18 +329,37 @@ export default function MyPlacesPage() {
           {unreachable && (
             <Banner title="Couldn’t load your places" body="Check your connection and try again." />
           )}
+          {deleteError && <Banner title="Couldn’t delete this place" body={deleteError} />}
 
           {hasPlaces && (
             <>
               <ul className="my-places__list">
                 {places.map((place) => (
-                   <li key={place._id}>
+                  <li key={place._id} className="my-places__item">
                     <button type="button" className="my-places__result" onClick={() => openEditor(place)}>
                       <img src={placeIcon} alt="" width={24} height={24} />
                       <span className="my-places__text">
                         <span className="my-places__name">{place.name}</span>
                         {place.address && <span className="my-places__address">{place.address}</span>}
                       </span>
+                    </button>
+                    <button
+                      type="button"
+                      className="my-places__icon-button"
+                      aria-label={`Edit ${place.name}`}
+                      onClick={() => openEditor(place)}
+                    >
+                      <img src={editIcon} alt="" width={24} height={24} />
+                    </button>
+                    <button
+                      type="button"
+                      className="my-places__icon-button"
+                      aria-label={`Delete ${place.name}`}
+                      title={isUsed(place) ? 'Used in a usual journey' : undefined}
+                      disabled={isUsed(place)}
+                      onClick={() => askDelete(place)}
+                    >
+                      <img src={trashIcon} alt="" width={24} height={24} />
                     </button>
                   </li>
                 ))}
@@ -349,6 +383,16 @@ export default function MyPlacesPage() {
           )}
         </div>
       </div>
+            {confirmDelete && (
+        <ConfirmDialog
+          title="Delete this place?"
+          body={`“${name.trim() || 'This place'}” will be removed from My places. Journeys you have already recorded keep its name.`}
+          cancelLabel="Cancel"
+          confirmLabel={deleting ? 'Deleting…' : 'Delete place'}
+          onCancel={() => setConfirmDelete(false)}
+          onConfirm={handleDelete}
+        />
+      )}
     </div>
   )
 }

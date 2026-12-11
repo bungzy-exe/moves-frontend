@@ -125,3 +125,38 @@
   opacity: 0.4;
   cursor: default;
 }
+
+.my-places__item {
+  display: flex;
+  align-items: center;
+  border-bottom: 1px solid var(--moves-color-border-dashed);
+}
+
+.my-places__item .my-places__result {
+  flex: 1;
+  min-width: 0;
+  border-bottom: 0;
+}
+
+.my-places__icon-button {
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  width: var(--moves-size-touch-min);
+  height: var(--moves-size-touch-min);
+  border: 0;
+  border-radius: var(--moves-radius-full);
+  background: transparent;
+  cursor: pointer;
+}
+
+.my-places__icon-button:focus-visible {
+  outline: 2px solid var(--moves-color-border-focus);
+  outline-offset: 2px;
+}
+
+.my-places__icon-button:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
