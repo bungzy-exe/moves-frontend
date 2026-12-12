@@ -81,6 +81,7 @@ function co2Line(
   return `This transport: ${formatKg(grams ?? 0)} CO₂e · ${km} km × ${factor} g${share} (${label}${provisional}).`
 }
 
+
 export default function LegSheet({
   open,
   title,
@@ -215,6 +216,30 @@ export default function LegSheet({
         </div>
       </fieldset>
 
+      
+
+      {mode === 'car' && (
+        <fieldset className="leg-sheet__group">
+          <legend className="leg-sheet__label">Car type</legend>
+          <div className="leg-sheet__chips">
+            <Chip
+              label="Combustion engine car"
+              selected={carType === 'combustion'}
+              onClick={() => setCarType('combustion')}
+            />
+            <Chip
+              label="Electric car"
+              selected={carType === 'electric'}
+              onClick={() => setCarType('electric')}
+            />
+          </div>
+          <p className="leg-sheet__help">
+            Electric: charging electricity and making the car count, so not zero. Hybrid? Choose
+            Combustion engine car.
+          </p>
+        </fieldset>
+      )}
+
       {mode === 'car' && (
         <div className="leg-sheet__people">
           <div className="leg-sheet__people-text">
@@ -241,28 +266,6 @@ export default function LegSheet({
             </button>
           </div>
         </div>
-      )}
-
-      {mode === 'car' && (
-        <fieldset className="leg-sheet__group">
-          <legend className="leg-sheet__label">Car type</legend>
-          <div className="leg-sheet__chips">
-            <Chip
-              label="Combustion engine car"
-              selected={carType === 'combustion'}
-              onClick={() => setCarType('combustion')}
-            />
-            <Chip
-              label="Electric car"
-              selected={carType === 'electric'}
-              onClick={() => setCarType('electric')}
-            />
-          </div>
-          <p className="leg-sheet__help">
-            Electric: charging electricity and making the car count, so not zero. Hybrid? Choose
-            Combustion engine car.
-          </p>
-        </fieldset>
       )}
 
       {sameAsJourney ? (

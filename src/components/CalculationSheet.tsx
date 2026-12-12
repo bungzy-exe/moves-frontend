@@ -1,4 +1,4 @@
-import { formatKg, GRAMS_PER_KM, journeyGrams, legGrams, PROVISIONAL_MODES } from '../data/emissions'
+import { CAR_PEOPLE_TEXT, ELECTRIC_CAR_TEXT, formatKg, GRAMS_PER_KM, journeyGrams, legFactor, legGrams, legPeople, PROVISIONAL_MODES } from '../data/emissions'
 import { formatNumber } from '../data/legs'
 import { CAR_REFERENCE_TEXT } from '../data/methods'
 import { modeInfo, type Mode } from '../data/modes'
@@ -17,7 +17,8 @@ function legSub(leg: SheetLeg) {
   if (GRAMS_PER_KM[leg.mode] === 0) return 'Counts as 0'
   if (leg.distanceKm === null) return 'No distance, so not included'
   const provisional = PROVISIONAL_MODES.includes(leg.mode) ? ', provisional' : ''
-  return `${formatNumber(GRAMS_PER_KM[leg.mode])} g per km${provisional}`
+  const share = legPeople(leg) > 1 ? ` ÷ ${legPeople(leg)} people` : ''
+  return `${formatNumber(legFactor(leg))} g per km${share}${provisional}`
 }
 
 function journeyTotal(legs: SheetLeg[]) {
@@ -41,6 +42,9 @@ export default function CalculationSheet({ legs, onClose }: CalculationSheetProp
           Car: the distance × {formatNumber(GRAMS_PER_KM.car)} g CO₂e per km (UBA Austria 2024: {CAR_REFERENCE_TEXT.replace(/\.$/, '')}).
         </p>
       )}
+
+      {hasCar && <p className="info-sheet__text">{ELECTRIC_CAR_TEXT}</p>}
+      {hasCar && <p className="info-sheet__text">{CAR_PEOPLE_TEXT}</p>}
 
       <ul className="info-sheet__rows">
         {legs.map((leg, index) => {

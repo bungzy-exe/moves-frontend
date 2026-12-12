@@ -1,6 +1,6 @@
 import { useNavigate } from 'react-router'
 import chevronLeft from '../assets/icon-chevron-left.svg'
-import { GRAMS_PER_KM } from '../data/emissions'
+import { CAR_PEOPLE_TEXT, ELECTRIC_CAR_TEXT, GRAMS_PER_KM } from '../data/emissions'
 import { formatNumber } from '../data/legs'
 import { CAR_REFERENCE_TEXT, ZERO_TEXT } from '../data/methods'
 import './InfoPage.css'
@@ -72,6 +72,8 @@ export default function MethodsPage() {
             A percentage appears when the car reference is 1 kg or more; within 5 % Moves says
             “About the same as driving”.
           </p>
+          <p className="info-page__body">{ELECTRIC_CAR_TEXT}</p>
+          <p className="info-page__body">{CAR_PEOPLE_TEXT}</p>
         </section>
       </main>
     </div>
