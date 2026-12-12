@@ -1,12 +1,6 @@
-export const NOTE_REASONS = [
-  'Short on time',
-  'Cost',
-  'No other way',
-  'Carrying things',
-  'Weather',
-  'My usual way',
-  'Other',
-] as const
+import { REASONS } from '../data/reasons'
+
+export const NOTE_REASONS = REASONS
 
 export type NoteReason = (typeof NOTE_REASONS)[number]
 

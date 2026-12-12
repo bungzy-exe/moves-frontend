@@ -30,6 +30,8 @@ import TimeField from '../components/TimeField'
 import { formatKg, journeyGrams, legGrams } from '../data/emissions'
 import { DAYS, modeInfo, type Day } from '../data/modes'
 import { isPastDateKey } from '../data/days'
+import type { Point } from '../api/routing'
+import { REASONS } from '../data/reasons'
 import './NewJourneyPage.css'
 
 type JourneyLeg = LegValues & { key: number; fromUsual?: boolean }
@@ -56,14 +58,6 @@ function currentTimeRounded() {
   return `${hours}:${minutes}`
 }
 
-const REASONS = [
-  'Carrying things',
-  'Short on time',
-  'No other way',
-  'Weather',
-  'Travelling with others',
-  'Other',
-]
 
 const WEEKDAYS: Day[] = ['sun', 'mon', 'tue', 'wed', 'thu', 'fri', 'sat']
 
@@ -280,6 +274,17 @@ export default function NewJourneyPage() {
   const fromName = from?.name ?? ''
   const toName = to?.name ?? ''
   const placesChosen = fromName !== '' && toName !== ''
+
+  function pointOf(picked: PickedPlace | null): Point | null {
+    if (!picked) return null
+    if ('placeId' in picked.place) {
+      const placeId = picked.place.placeId
+      const saved = places.find((place) => place._id === placeId)
+      return saved && saved.lat != null && saved.lon != null ? { lat: saved.lat, lon: saved.lon } : null
+    }
+    const { lat, lon } = picked.place
+    return lat != null && lon != null ? { lat, lon } : null
+  }
 
   function legStart(leg: LegValues) {
     return leg.sameAsJourney ? fromName : leg.fromName
@@ -732,6 +737,8 @@ export default function NewJourneyPage() {
           initial={editing === null ? newLegDraft() : legs[editing]}
           journeyFrom={fromName}
           journeyTo={toName}
+          fromPoint={pointOf(from)}
+          toPoint={pointOf(to)}
           suggestedFrom={editing === null && lastLeg ? lastEnd : fromName}
           onDone={handleLegDone}
           onRemove={editing === null ? undefined : handleLegRemove}

@@ -38,10 +38,14 @@ export default function PlacePicker({
   const [chosen, setChosen] = useState<FoundPlace | null>(null)
   const [placeName, setPlaceName] = useState('')
   const [placeNameError, setPlaceNameError] = useState<string | undefined>()
+  const [newPoint, setNewPoint] = useState<{ address: string; lat: number; lon: number } | null>(null)
 
   useEffect(() => {
     const dialog = dialogRef.current
-    if (dialog && !dialog.open) dialog.showModal()
+    if (dialog && !dialog.open) {
+      dialog.showModal()
+      dialog.focus()
+    }
   }, [])
 
   const typed = query.trim()
@@ -74,6 +78,12 @@ export default function PlacePicker({
   }
 
   function chooseFound(item: FoundPlace) {
+    if (!addsToMyPlaces) {
+      setNewName(item.label.split(',')[0].slice(0, 60))
+      setNewPoint({ address: item.label, lat: item.lat, lon: item.lon })
+      setStep('list')
+      return
+    }
     setChosen(item)
     setPlaceName(item.label.split(',')[0].slice(0, 60))
     setPlaceNameError(undefined)
@@ -98,12 +108,11 @@ export default function PlacePicker({
   }
 
   function chooseNew(name: string) {
-    if (addsToMyPlaces) {
-      findAddress(name)
+    if (nameOnly && !addsToMyPlaces) {
+      onPick({ name, place: { name, save: false } })
       return
     }
-    if (nameOnly) onPick({ name, place: { name, save: false } })
-    else setNewName(name)
+    findAddress(name)
   }
 
   function submitSearch() {
@@ -114,6 +123,7 @@ export default function PlacePicker({
   return (
     <dialog
       ref={dialogRef}
+      tabIndex={-1}
       className="place-picker"
       aria-labelledby="place-picker-title"
       onCancel={(event) => {
@@ -265,7 +275,7 @@ export default function PlacePicker({
                 <span className="place-picker__text">
                   <span className="place-picker__name">{typed}</span>
                   <span className="place-picker__detail">
-                    {addsToMyPlaces ? 'Search this address and add it to My places' : 'Not in My places yet'}
+                    {addsToMyPlaces ? 'Search this address and add it to My places' : nameOnly ? 'Not in My places yet' : 'Search this address'}
                   </span>
                 </span>
               </button>
@@ -290,12 +300,12 @@ export default function PlacePicker({
             journey.
           </p>
           <div className="place-picker__actions">
-            <Button onClick={() => onPick({ name: newName, place: { name: newName, save: false } })}>
+            <Button onClick={() => onPick({ name: newName, place: { name: newName, save: false, address: newPoint?.address, lat: newPoint?.lat, lon: newPoint?.lon } })}>
               Use once
             </Button>
             <Button
               variant="secondary"
-              onClick={() => onPick({ name: newName, place: { name: newName, save: true } })}
+              onClick={() => onPick({ name: newName, place: { name: newName, save: true, address: newPoint?.address, lat: newPoint?.lat, lon: newPoint?.lon } })}
             >
               Save to My places
             </Button>
