@@ -200,7 +200,7 @@ export default function NewJourneyPage() {
         toName: legEnd(leg),
         distanceKm: leg.distanceKm,
         durationMin: leg.durationMin,
-        distanceSource: leg.distanceKm === null ? null : 'entered',
+        distanceSource: leg.distanceKm === null ? null : leg.estimated ? 'estimated' : 'entered',
       })),
       reasons,
     }
@@ -401,6 +401,7 @@ export default function NewJourneyPage() {
           toName: leg.toName,
           distanceKm: leg.distanceKm,
           durationMin: leg.durationMin,
+          estimated: leg.distanceSource === 'estimated',
         })),
       )
     })
@@ -440,6 +441,7 @@ export default function NewJourneyPage() {
           toName: leg.toName,
           distanceKm: leg.distanceKm,
           durationMin: leg.durationMin,
+          estimated: leg.distanceSource === 'estimated',
         })),
       )
     })

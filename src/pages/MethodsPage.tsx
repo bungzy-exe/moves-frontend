@@ -45,8 +45,21 @@ export default function MethodsPage() {
         <section className="info-page__section">
           <h2 className="info-page__title">Distances and zero</h2>
           <p className="info-page__body">
-            Distances are the kilometres you enter for each transport. {ZERO_TEXT} A transport
-            without a distance shows “not included”, never 0.
+            A distance is either kilometres you enter yourself or an estimate you ask for. {ZERO_TEXT}{' '}
+            A transport without a distance shows “not included”, never 0.
+          </p>
+        </section>
+
+         <section className="info-page__section">
+          <h2 className="info-page__title">Places and route estimates</h2>
+          <p className="info-page__body">
+            Places are found with Photon, and routes are estimated with OSRM, both from OpenStreetMap
+            data © OpenStreetMap contributors (ODbL). Nothing is sent until you tap Search or
+            Estimate distance. Then only the search text or two approximate points (rounded to about
+            100 m) are sent; the services are public and run by others. An estimate is the road or
+            path length between those points, so it can differ from your real route. It is available
+            for walking, cycling and car; for bus, train and tram you enter the distance yourself.
+            An estimated distance is marked “Distance estimated” on the journey.
           </p>
         </section>
 
