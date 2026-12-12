@@ -73,8 +73,10 @@ function PastDay({ date }: { date: string }) {
   const [dayFailed, setDayFailed] = useState(false)
   const [choosingDate, setChoosingDate] = useState(false)
   const [toast, setToast] = useState<ToastState | null>(() => {
-    const state = location.state as { toast?: string; restoreId?: string } | null
-    return state?.toast ? { message: state.toast, restoreId: state.restoreId } : null
+    const state = location.state as { toast?: string; restoreId?: string; deleteId?: string } | null
+    return state?.toast
+      ? { message: state.toast, restoreId: state.restoreId, undoId: state.deleteId }
+      : null
   })
 
   const reloadDay = useCallback(async () => {
@@ -120,7 +122,9 @@ function PastDay({ date }: { date: string }) {
   const loaded = usuals !== null && recorded !== null
   const dayJourneys = recorded ?? []
   const usualOnDay = usualJourneysOn(usuals ?? [], date)
-  const answeredIds = new Set(dayJourneys.map((journey) => journey.usualJourneyId))
+  const answeredIds = new Set(
+    [...dayJourneys, ...plannedOnDay].map((journey) => journey.usualJourneyId),
+  )
   const open = usualOnDay.filter((journey) => !answeredIds.has(journey._id)).sort(byStartTime)
   const travelled = dayJourneys.filter((journey) => journey.source !== 'skipped').sort(byStartTime)
   const skipped = dayJourneys.filter((journey) => journey.source === 'skipped')
@@ -344,7 +348,7 @@ function PastDay({ date }: { date: string }) {
             ))}
           </section>
         )}
-        
+
         {open.length > 0 && !noTravel && (
           <section className="past-day__section" aria-labelledby="past-needs-answer">
             <h2 className="past-day__label" id="past-needs-answer">

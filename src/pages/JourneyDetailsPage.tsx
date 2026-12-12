@@ -11,6 +11,7 @@ import ConfirmDialog from '../components/ConfirmDialog'
 import DistanceSheet from '../components/DistanceSheet'
 import Toast from '../components/Toast'
 import { dayPath } from '../data/days'
+import { toDateKey } from '../api/journeys'
 import { addMinutes, formatNumber, legCo2Line, legStartTimes, MODE_COLORS, ZERO_MODES } from '../data/legs'
 import { journeyDistance } from '../data/distance'
 import {
@@ -170,7 +171,14 @@ export default function JourneyDetailsPage() {
           backTo ? 'Back' : journey && dayPath(journey.date) !== '/today' ? 'Back to this day' : 'Back to Today'
         }
         onClick={() =>
-          navigate(backTo ?? (journey?.planned ? '/upcoming' : journey ? dayPath(journey.date) : '/today'))
+          navigate(
+            backTo ??
+              (journey?.planned && journey.date > toDateKey(new Date())
+                ? '/upcoming'
+                : journey
+                  ? dayPath(journey.date)
+                  : '/today'),
+          )
         }
       >
         <img src={chevronLeft} alt="" width={24} height={24} />
@@ -296,7 +304,7 @@ export default function JourneyDetailsPage() {
       </main>
     )
   }
-  
+
   const grams = journeyGrams(journey.legs)
   const distance = journeyDistance(journey)
   const durations = journey.legs.map((leg) => leg.durationMin)

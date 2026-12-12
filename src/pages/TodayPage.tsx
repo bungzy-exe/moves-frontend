@@ -89,8 +89,14 @@ export default function TodayPage() {
   const [saving, setSaving] = useState<AnswerState | null>(null)
   const [failed, setFailed] = useState<AnswerState | null>(null)
   const [toast, setToast] = useState<ToastState | null>(() => {
-    const state = location.state as { toast?: string; restoreId?: string; link?: string } | null
+    const state = location.state as {
+      toast?: string
+      restoreId?: string
+      deleteId?: string
+      link?: string
+    } | null
     if (!state?.toast) return null
+    if (state.deleteId) return { message: state.toast, undo: { kind: 'delete', id: state.deleteId } }
     if (state.restoreId) return { message: state.toast, undo: { kind: 'restore', id: state.restoreId } }
     return { message: state.toast, link: state.link }
   })
@@ -160,7 +166,9 @@ export default function TodayPage() {
 
   const nowTime = `${twoDigits(now.getHours())}:${twoDigits(now.getMinutes())}`
   const today = WEEKDAYS[now.getDay()]
-  const answeredIds = new Set(recorded.map((journey) => journey.usualJourneyId))
+  const answeredIds = new Set(
+    [...recorded, ...plannedToday].map((journey) => journey.usualJourneyId),
+  )
 
   const todaysUsual = (journeys ?? [])
     .filter((journey) => journey.days.length === 0 || journey.days.includes(today))
@@ -326,6 +334,11 @@ export default function TodayPage() {
     const result = await deleteJourney(undo.id)
     if (result === 'ok' || result === 'not-found') {
       setRecorded((current) => current.filter((journey) => journey._id !== undo.id))
+      listPlanned().then((planned) => {
+        if (planned.status === 'ok') {
+          setPlannedCount(planned.planned.filter((item) => item.date > toDateKey(new Date())).length)
+        }
+      })
       return
     }
     if (result === 'logged-out') {

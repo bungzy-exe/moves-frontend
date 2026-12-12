@@ -228,7 +228,7 @@ export default function NewJourneyPage() {
         })
         return
       }
-      navigate(homePath, { replace: true, state: { toast } })
+      navigate(homePath, { replace: true, state: { toast, deleteId: result.journey._id } })
       return
     }
     if (result.status === 'not-found') {
