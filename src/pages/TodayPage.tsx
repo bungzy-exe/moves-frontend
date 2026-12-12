@@ -41,6 +41,7 @@ import { carGrams, EMISSION_SOURCE, formatKg, journeyGrams } from '../data/emiss
 import type { Day } from '../data/modes'
 import './TodayPage.css'
 
+
 const WEEKDAYS: Day[] = ['sun', 'mon', 'tue', 'wed', 'thu', 'fri', 'sat']
 
 type ToastState = {

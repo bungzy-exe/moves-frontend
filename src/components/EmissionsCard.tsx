@@ -1,4 +1,5 @@
 import infoIcon from '../assets/icon-info.svg'
+import peek from '../assets/splash/peek.png'
 import { comparisonTitle } from '../data/methods'
 import './EmissionsCard.css'
 
@@ -11,7 +12,8 @@ type EmissionsCardProps = {
 export default function EmissionsCard({ percentLower, partial = false, onInfo }: EmissionsCardProps) {
   return (
     <section className="emissions-card" aria-label="Comparison with driving">
-      <div>
+      <img className="emissions-card__peek" src={peek} alt="" />
+      <div className="emissions-card__text">
         <p className="emissions-card__title">{comparisonTitle(percentLower)}</p>
         <p className="emissions-card__body">
           {partial ? 'Included journeys, compared' : 'Compared'} with driving the same distance in a
