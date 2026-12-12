@@ -300,6 +300,13 @@ export default function TodayPage() {
         if (fresh.status === 'ok') {
           setRecorded(fresh.journeys)
           setPlannedToday(fresh.planned)
+          listPlanned().then((planned) => {
+            if (planned.status === 'ok') {
+              setPlannedCount(
+                planned.planned.filter((item) => item.date > toDateKey(new Date())).length,
+              )
+            }
+          })
           setNoTravelState(fresh.noTravel)
         }
         return

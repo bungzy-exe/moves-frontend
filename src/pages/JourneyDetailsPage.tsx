@@ -148,9 +148,9 @@ export default function JourneyDetailsPage() {
     setDeleteFailed(false)
     const result = await deleteJourney(id)
     if (result === 'ok' || result === 'not-found') {
-      navigate(journey ? dayPath(journey.date) : '/today', {
+      navigate(journey?.planned || !journey ? '/today' : dayPath(journey.date), {
         replace: true,
-        state: { toast: 'Journey deleted', restoreId: id },
+        state: { toast: journey?.planned ? 'Plan removed' : 'Journey deleted', restoreId: id },
       })
       return
     }
@@ -169,7 +169,9 @@ export default function JourneyDetailsPage() {
         aria-label={
           backTo ? 'Back' : journey && dayPath(journey.date) !== '/today' ? 'Back to this day' : 'Back to Today'
         }
-        onClick={() => navigate(backTo ?? (journey ? dayPath(journey.date) : '/today'))}
+        onClick={() =>
+          navigate(backTo ?? (journey?.planned ? '/upcoming' : journey ? dayPath(journey.date) : '/today'))
+        }
       >
         <img src={chevronLeft} alt="" width={24} height={24} />
       </button>
@@ -190,6 +192,111 @@ export default function JourneyDetailsPage() {
     )
   }
 
+  if (journey.planned) {
+    const planKm = journeyDistance(journey)
+    const planMin = journey.legs.every((leg) => leg.durationMin !== null)
+      ? journey.legs.reduce((sum, leg) => sum + (leg.durationMin ?? 0), 0)
+      : null
+    const planStarts = legStartTimes(journey.startTime, journey.legs)
+    const planTotal = [
+      planKm !== null ? `${formatNumber(planKm)} km` : null,
+      planMin ? `${planMin} min` : null,
+    ]
+      .filter(Boolean)
+      .join(' · ')
+
+    return (
+      <main className="journey-details">
+        {bar}
+
+        <div className="journey-details__content">
+          {deleteFailed && (
+            <Banner title="Couldn’t remove this plan" body="Check your connection and try again." />
+          )}
+
+          <div className="journey-details__intro">
+            <p className="journey-details__meta">{shortDate(journey.date)} · planned journey</p>
+            <h2 className="journey-details__title">
+              {journey.fromName} → {journey.toName}
+            </h2>
+            <p className="journey-details__meta">
+              Planned{journey.startTime ? ` · ${journey.startTime}` : ''}
+            </p>
+          </div>
+
+          <section className="journey-details__plan" aria-label="Planned">
+            <p className="journey-details__plan-label">Planned</p>
+            <p className="journey-details__plan-total">{planTotal || 'Distance not set'}</p>
+            <ol className="journey-details__legs">
+              {journey.legs.map((leg, index) => {
+                const info = modeInfo(leg.mode)
+                const headline = [
+                  info.label,
+                  leg.distanceKm === null ? 'distance unknown' : `${formatNumber(leg.distanceKm)} km`,
+                  leg.durationMin === null ? null : `${leg.durationMin} min`,
+                ]
+                  .filter(Boolean)
+                  .join(' · ')
+                return (
+                  <li key={leg._id} className="journey-details__leg">
+                    <span className="journey-details__time">{planStarts[index] ?? ''}</span>
+                    <span
+                      className="journey-details__line"
+                      style={{ background: MODE_COLORS[leg.mode] }}
+                    />
+                    <img src={info.icon} alt="" width={22} height={22} />
+                    <div className="journey-details__leg-text">
+                      <p className="journey-details__leg-title">{headline}</p>
+                      {journey.legs.length > 1 && (
+                        <p className="journey-details__leg-line">
+                          {leg.fromName} → {leg.toName}
+                        </p>
+                      )}
+                      <p className="journey-details__leg-line">Not included until you answer</p>
+                      <p className="journey-details__leg-source">From your plan</p>
+                    </div>
+                  </li>
+                )
+              })}
+            </ol>
+          </section>
+
+          <p className="journey-details__note">
+            Planned, not recorded. Moves asks how it went on {shortDate(journey.date)}; nothing is
+            counted until you answer.
+          </p>
+
+          <div className="journey-details__actions">
+            <Button variant="secondary" href={`/journeys/${journey._id}/edit`}>
+              Edit plan
+            </Button>
+            <button
+              type="button"
+              className="journey-details__delete"
+              aria-label="Remove plan"
+              onClick={() => setConfirmingDelete(true)}
+            >
+              <img src={trashIcon} alt="" width={24} height={24} />
+            </button>
+          </div>
+        </div>
+
+        {toast && <Toast message={toast} />}
+
+        {confirmingDelete && (
+          <ConfirmDialog
+            title="Remove this plan?"
+            body="It disappears from your plans. You can undo this right after."
+            cancelLabel="Keep it"
+            confirmLabel="Remove"
+            onCancel={() => setConfirmingDelete(false)}
+            onConfirm={handleDelete}
+          />
+        )}
+      </main>
+    )
+  }
+  
   const grams = journeyGrams(journey.legs)
   const distance = journeyDistance(journey)
   const durations = journey.legs.map((leg) => leg.durationMin)
