@@ -215,7 +215,7 @@ export default function NewJourneyPage() {
 
     if (result.status === 'ok') {
       clearDraft()
-      let toast = 'Journey added'
+      let toast = date > toDateKey(new Date()) ? 'Plan saved' : 'Journey added'
       if (isChange) toast = 'Saved. Your usual journey stays the same.'
       if (editId) {
         navigate(`/journeys/${editId}`, { replace: true, state: { toast: 'Changes saved' } })
