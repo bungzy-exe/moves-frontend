@@ -114,7 +114,7 @@
   margin: 0;
   border: 1.5px solid var(--moves-color-border-control);
   border-radius: 2px;
-  background: var(--moves-color-bg-canvas);
+  background: var(--moves-color-bg-surface);
   appearance: none;
   cursor: pointer;
 }

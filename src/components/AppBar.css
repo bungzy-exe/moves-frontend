@@ -2,21 +2,21 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
-  height: 64px;
-  padding: 0 16px;
+  height: 56px;
+  padding: 0 8px 0 16px;
 }
 
 .app-bar__brand {
   display: flex;
   align-items: center;
-  gap: 10px;
+  gap: 8px;
 }
 
 .app-bar__wordmark {
-  font-size: 26px;
+  font-size: 20px;
   font-weight: 600;
-  line-height: 32px;
-  letter-spacing: -0.5px;
+  line-height: 26px;
+  letter-spacing: -0.2px;
   color: var(--moves-color-text-primary);
 }
 
@@ -26,12 +26,22 @@
   justify-content: center;
   width: var(--moves-size-touch-min);
   height: var(--moves-size-touch-min);
+  text-decoration: none;
+}
+
+.app-bar__initials {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
   border-radius: var(--moves-radius-full);
   background: var(--moves-color-avatar-bg);
-  font-size: 15px;
+  font-size: 13px;
   font-weight: 500;
+  line-height: 16px;
+  letter-spacing: 0.13px;
   color: #ffffff;
-  text-decoration: none;
 }
 
 .app-bar__avatar:focus-visible {

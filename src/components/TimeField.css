@@ -43,10 +43,14 @@
 
 .time-field__chevron {
   position: absolute;
-  top: 14px;
-  right: var(--moves-space-md);
+  top: 20px;
+  right: 16px;
   pointer-events: none;
 }
 .time-field__button {
   text-align: left;
+}
+
+input.time-field__select {
+  padding-right: var(--moves-space-md);
 }

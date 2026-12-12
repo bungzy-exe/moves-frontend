@@ -37,7 +37,7 @@ export default function DayStatusCard({
           travel, use Add journey or Undo.
         </p>
         <div>
-          <Button variant="secondary" size="small" disabled={busy} onClick={onUndo}>
+          <Button variant="secondary" disabled={busy} onClick={onUndo}>
             {busy ? 'Undoing…' : 'Undo'}
           </Button>
         </div>
@@ -56,7 +56,7 @@ export default function DayStatusCard({
         counts as zero.
       </p>
       <div>
-        <Button variant="secondary" size="small" disabled={busy} onClick={onDidntTravel}>
+        <Button variant="secondary"  disabled={busy} onClick={onDidntTravel}>
           {busy ? 'Saving…' : 'I didn’t travel today'}
         </Button>
       </div>

@@ -9,7 +9,7 @@
 .today__content {
   display: flex;
   flex-direction: column;
-  gap: 16px;
+  gap: 12px;
   padding: 8px 16px 24px;
 }
 
@@ -21,16 +21,16 @@
 }
 
 .today__date {
-  font-size: 15px;
+  font-size: 14px;
   line-height: 20px;
   color: var(--moves-color-text-secondary);
 }
 
 .today__title {
-  font-size: 34px;
+  font-size: 32px;
   font-weight: 600;
-  line-height: 40px;
-  letter-spacing: -0.85px;
+  line-height: 38px;
+  letter-spacing: -0.8px;
   color: var(--moves-color-text-primary);
 }
 
