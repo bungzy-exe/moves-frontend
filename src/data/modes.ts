@@ -31,3 +31,22 @@ export const DAYS: { id: Day; short: string; long: string }[] = [
   { id: 'sat', short: 'Sa', long: 'Saturday' },
   { id: 'sun', short: 'Su', long: 'Sunday' },
 ]
+
+const TRAVELLER_MODES: Mode[] = ['walk', 'bike', 'bus', 'train', 'tram']
+
+export function dominantMode(legs: { mode: Mode; distanceKm: number | null }[]): Mode | null {
+  const km = new Map<Mode, number>()
+  for (const leg of legs) {
+    if (!TRAVELLER_MODES.includes(leg.mode)) continue
+    km.set(leg.mode, (km.get(leg.mode) ?? 0) + (leg.distanceKm ?? 0))
+  }
+  let best: Mode | null = null
+  let bestKm = -1
+  for (const [mode, value] of km) {
+    if (value > bestKm) {
+      best = mode
+      bestKm = value
+    }
+  }
+  return best
+}

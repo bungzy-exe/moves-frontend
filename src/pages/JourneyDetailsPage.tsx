@@ -23,7 +23,8 @@ import {
   legGrams,
   PROVISIONAL_MODES,
 } from '../data/emissions'
-import { modeInfo, type Mode } from '../data/modes'
+import { dominantMode, modeInfo, type Mode } from '../data/modes'
+import TravellerBadge from '../components/TravellerBadge'
 import './JourneyDetailsPage.css'
 
 type SavedLeg = Journey['legs'][number]
@@ -386,8 +387,9 @@ export default function JourneyDetailsPage() {
           </p>
         )}
 
-        {saved > 50 && distance !== null && (
+        {saved > 0 && distance !== null && (
           <section className="journey-details__compare" aria-label="Comparison with driving">
+            <TravellerBadge mode={dominantMode(journey.legs)} />
             <div>
               <p className="journey-details__compare-title">
                 {formatKg(saved)} less CO₂e than driving
@@ -515,6 +517,14 @@ export default function JourneyDetailsPage() {
           </div>
         </section>
 
+        {journey.reasons.length > 0 && (
+          <div className="journey-details__why">
+            <p className="journey-details__why-label">Why</p>
+            <p className="journey-details__why-text">{journey.reasons.join(', ')}</p>
+            {journey.reasonNote && <p className="journey-details__why-note">{journey.reasonNote}</p>}
+          </div>
+        )}
+        
         <button type="button" className="journey-details__source" onClick={() => setShowCalculation(true)}>
           <span
             className="journey-details__icon journey-details__icon--small"

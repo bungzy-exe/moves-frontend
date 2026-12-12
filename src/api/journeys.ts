@@ -18,6 +18,7 @@ export type NewJourney = {
   to: JourneyPlace
   legs: NewLeg[]
   reasons: string[]
+  reasonNote?: string
   usualJourneyId?: string | null
   repeatDays?: Day[]
 }
@@ -32,6 +33,7 @@ export type Journey = {
   toName: string
   legs: SavedLeg[]
   reasons: string[]
+  reasonNote?: string
   source: 'added' | 'usual' | 'changed' | 'skipped'
   usualJourneyId: string | null
   fromNoTravel?: boolean

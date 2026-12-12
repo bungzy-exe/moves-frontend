@@ -32,6 +32,7 @@ import { DAYS, modeInfo, type Day } from '../data/modes'
 import { isPastDateKey } from '../data/days'
 import type { Point } from '../api/routing'
 import { REASONS } from '../data/reasons'
+import ReasonNoteSheet from '../components/ReasonNoteSheet'
 import './NewJourneyPage.css'
 
 type JourneyLeg = LegValues & { key: number; fromUsual?: boolean }
@@ -47,6 +48,7 @@ type EditorDraft = {
   to: PickedPlace | null
   legs: JourneyLeg[]
   reasons: string[]
+  reasonNote?: string
 }
 
 let nextKey = 1
@@ -119,6 +121,8 @@ export default function NewJourneyPage() {
   const [picking, setPicking] = useState<'from' | 'to' | null>(null)
   const [legs, setLegs] = useState<JourneyLeg[]>(restored?.legs ?? [])
   const [reasons, setReasons] = useState<string[]>(restored?.reasons ?? [])
+  const [reasonNote, setReasonNote] = useState(restored?.reasonNote ?? '')
+  const [noteOpen, setNoteOpen] = useState(false)
   const lastLegRef = useRef<HTMLLIElement>(null)
   const [sheet, setSheet] = useState<SheetState | null>(null)
   const [triedSave, setTriedSave] = useState(false)
@@ -156,7 +160,7 @@ export default function NewJourneyPage() {
   }
 
   function goToLogin() {
-    saveDraft<EditorDraft>(draftPath, { date, startTime, repeat, repeatDays, from, to, legs, reasons })
+    saveDraft<EditorDraft>(draftPath, { date, startTime, repeat, repeatDays, from, to, legs, reasons, reasonNote })
     navigate('/login', { state: { returnTo: draftPath } })
   }
 
@@ -203,6 +207,7 @@ export default function NewJourneyPage() {
         distanceSource: leg.distanceKm === null ? null : leg.estimated ? 'estimated' : 'entered',
       })),
       reasons,
+      reasonNote,
     }
     const result = editId
       ? await updateJourney(editId, payload)
@@ -247,7 +252,7 @@ export default function NewJourneyPage() {
       return
     }
     if (result.status === 'logged-out') {
-      saveDraft<EditorDraft>(draftPath, { date, startTime, repeat, repeatDays, from, to, legs, reasons })
+      saveDraft<EditorDraft>(draftPath, { date, startTime, repeat, repeatDays, from, to, legs, reasons, reasonNote })
       setSessionEnded(true)
       window.scrollTo({ top: 0 })
       return
@@ -320,9 +325,14 @@ export default function NewJourneyPage() {
   }
 
   function toggleReason(reason: string) {
+    const selected = reasons.includes(reason)
     setReasons((current) =>
-      current.includes(reason) ? current.filter((item) => item !== reason) : [...current, reason],
+      selected ? current.filter((item) => item !== reason) : [...current, reason],
     )
+    if (reason === 'Other') {
+      if (selected) setReasonNote('')
+      else setNoteOpen(true)
+    }
     setEdited(true)
   }
 
@@ -432,6 +442,7 @@ export default function NewJourneyPage() {
       setFrom({ name: journey.fromName, place: toPlace(journey.fromPlaceId, journey.fromName) })
       setTo({ name: journey.toName, place: toPlace(journey.toPlaceId, journey.toName) })
       setReasons(journey.reasons)
+      setReasonNote(journey.reasonNote ?? '')
       setLegs(
         journey.legs.map((leg) => ({
           key: nextKey++,
@@ -701,6 +712,11 @@ export default function NewJourneyPage() {
               />
             ))}
           </div>
+          {reasons.includes('Other') && (
+            <button type="button" className="new-journey__note" onClick={() => setNoteOpen(true)}>
+              {reasonNote || 'Add a note'}
+            </button>
+          )}
         </section>
 
         {isEdit && (
@@ -720,6 +736,18 @@ export default function NewJourneyPage() {
         </Button>
       </footer>
 
+      {noteOpen && (
+        <ReasonNoteSheet
+          initial={reasonNote}
+          onSave={(text) => {
+            setReasonNote(text)
+            setNoteOpen(false)
+            setEdited(true)
+          }}
+          onClose={() => setNoteOpen(false)}
+        />
+      )}
+      
       {sheet && (
         <LegSheet
           open
