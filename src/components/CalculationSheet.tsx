@@ -1,4 +1,4 @@
-import { CAR_PEOPLE_TEXT, ELECTRIC_CAR_TEXT, formatKg, GRAMS_PER_KM, journeyGrams, legFactor, legGrams, legPeople, PROVISIONAL_MODES } from '../data/emissions'
+import { CAR_PEOPLE_TEXT, ELECTRIC_CAR_TEXT, formatKg, GRAMS_PER_KM, journeyGrams, legFactor, legGrams, legPeople, PROVISIONAL_MODES, type CarType } from '../data/emissions'
 import { formatNumber } from '../data/legs'
 import { CAR_REFERENCE_TEXT } from '../data/methods'
 import { modeInfo, type Mode } from '../data/modes'
@@ -6,7 +6,7 @@ import BottomSheet from './BottomSheet'
 import { MethodsLink, SheetWarning } from './InfoSheetParts'
 import './InfoSheet.css'
 
-type SheetLeg = { _id?: string; mode: Mode; distanceKm: number | null }
+type SheetLeg = { _id?: string; mode: Mode; distanceKm: number | null; carType?: CarType | null;people?: number | null }
 
 type CalculationSheetProps = {
   legs: SheetLeg[]
@@ -79,7 +79,9 @@ export default function CalculationSheet({ legs, onClose }: CalculationSheetProp
       )}
       {!hasTram && !missing && (
         <SheetWarning>
-          {hasCar ? 'Combustion engine car assumed. Estimates, not exact values.' : 'Estimates, not exact values.'}
+          {hasCar && !legs.some((leg) => leg.mode === 'car' && leg.carType === 'electric')
+            ? 'Combustion engine car assumed. Estimates, not exact values.'
+            : 'Estimates, not exact values.'}
         </SheetWarning>
       )}
 
