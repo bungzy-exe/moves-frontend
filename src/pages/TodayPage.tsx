@@ -553,7 +553,11 @@ export default function TodayPage() {
             >
               {dayBusy ? 'Saving…' : 'I didn’t travel today'}
             </button>
-            <p className="today__skip-note">Skips all of today’s usual journeys</p>
+            <p className="today__skip-note">
+                {laterToday.length > 1
+                ? 'Skips all of today’s usual journeys'
+                : 'Skips today’s usual journey'}
+            </p>
           </section>
         )}
 
