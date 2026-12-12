@@ -39,6 +39,7 @@ import plusIcon from '../assets/icon-plus.svg'
 import { formatKm, journeyDistance } from '../data/distance'
 import { carGrams, EMISSION_SOURCE, formatKg, journeyGrams } from '../data/emissions'
 import type { Day } from '../data/modes'
+import { upcomingEntries } from '../data/upcoming'
 import './TodayPage.css'
 
 
@@ -164,6 +165,8 @@ export default function TodayPage() {
     const timer = setInterval(() => setNow(new Date()), 30 * 1000)
     return () => clearInterval(timer)
   }, [])
+
+  const upcomingTotal = plannedCount + upcomingEntries([], journeys ?? []).length
 
   const nowTime = `${twoDigits(now.getHours())}:${twoDigits(now.getMinutes())}`
   const today = WEEKDAYS[now.getDay()]
@@ -399,10 +402,10 @@ export default function TodayPage() {
           <>
         <MissingDaysBanner dates={missingDays} />
 
-        {plannedCount > 0 && (
+        {upcomingTotal > 0 && (
           <Link className="today__upcoming" to="/upcoming">
             <img src={clockIcon} alt="" width={20} height={20} />
-            <span>Upcoming journeys · {plannedCount} scheduled</span>
+            <span>Upcoming journeys · {upcomingTotal} scheduled</span>
             <img src={chevronRight} alt="" width={6} height={11} />
           </Link>
         )}
