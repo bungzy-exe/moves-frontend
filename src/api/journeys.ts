@@ -38,6 +38,7 @@ export type Journey = {
   usualJourneyId: string | null
   fromNoTravel?: boolean
   planned?: boolean
+  asPlanned?: boolean
 }
 
 export type SaveJourneyResult =
@@ -227,6 +228,10 @@ export async function setLegDistance(
 
 export function confirmJourney(id: string) {
   return sendJourney('POST', `/api/journeys/${encodeURIComponent(id)}/confirm`)
+}
+
+export function unconfirmJourney(id: string) {
+  return sendJourney('POST', `/api/journeys/${encodeURIComponent(id)}/unconfirm`)
 }
 
 export type ListPlannedResult =

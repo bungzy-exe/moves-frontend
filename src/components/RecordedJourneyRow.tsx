@@ -25,14 +25,15 @@ export default function RecordedJourneyRow({ journey, modes, href, linkState }: 
   const distance = skipped ? null : journeyDistance(journey)
   const details = [
     skipped ? null : distance === null ? 'Distance unknown' : formatKm(distance),
-    SOURCE_LABELS[journey.source],
+    journey.asPlanned ? 'As planned' : SOURCE_LABELS[journey.source],
   ].filter(
     Boolean,
   )
   const grams = skipped ? undefined : journeyGrams(journey.legs)
   const shownModes = (modes ?? journey.legs.map((leg) => leg.mode)).map(modeInfo)
 
-  const className = `recorded-row recorded-row--${journey.source}${href ? ' recorded-row--link' : ''}`
+  const tone = journey.asPlanned ? 'usual' : journey.source
+  const className = `recorded-row recorded-row--${tone}${href ? ' recorded-row--link' : ''}`
   const content = (
     <>
       <span className="recorded-row__time">{journey.startTime ?? ''}</span>

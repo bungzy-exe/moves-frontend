@@ -9,6 +9,7 @@ import {
   listMissingDays,
   listPlanned,
   restoreJourney,
+  unconfirmJourney,
   setNoTravel,
   toDateKey,
   type Journey,
@@ -47,7 +48,7 @@ const WEEKDAYS: Day[] = ['sun', 'mon', 'tue', 'wed', 'thu', 'fri', 'sat']
 
 type ToastState = {
   message: string
-  undo?: { kind: 'delete' | 'restore'; id: string }
+  undo?: { kind: 'delete' | 'restore' | 'unconfirm'; id: string }
   link?: string
 }
 
@@ -175,6 +176,12 @@ export default function TodayPage() {
   )
 
   const todaysUsual = (journeys ?? [])
+    .filter((journey) => {
+      if (!journey.createdAt || journey.startTime === null) return true
+      const created = new Date(journey.createdAt)
+      if (toDateKey(created) !== toDateKey(now)) return true
+      return journey.startTime > `${twoDigits(created.getHours())}:${twoDigits(created.getMinutes())}`
+    })
     .filter((journey) => journey.days.length === 0 || journey.days.includes(today))
     .filter((journey) => !answeredIds.has(journey._id))
     .sort(byStartTime)
@@ -266,7 +273,7 @@ export default function TodayPage() {
     const result = await confirmJourney(journey._id)
     if (result.status === 'ok') {
       await reloadDay()
-      setToast({ message: 'Recorded as planned' })
+      setToast({ message: 'Journey recorded', undo: { kind: 'unconfirm', id: journey._id } })
     } else if (result.status === 'logged-out') {
       navigate('/login', { replace: true })
     } else {
@@ -305,6 +312,17 @@ export default function TodayPage() {
 
   async function handleUndo(undo: NonNullable<ToastState['undo']>) {
     setToast(null)
+    if (undo.kind === 'unconfirm') {
+      const result = await unconfirmJourney(undo.id)
+      if (result.status === 'ok') {
+        await reloadDay()
+      } else if (result.status === 'logged-out') {
+        navigate('/login', { replace: true })
+      } else {
+        setToast({ message: 'Couldn’t undo. Check your connection and try again.' })
+      }
+      return
+    }
     if (undo.kind === 'restore') {
       const result = await restoreJourney(undo.id)
       if (result.status === 'ok') {
@@ -535,7 +553,7 @@ export default function TodayPage() {
             >
               {dayBusy ? 'Saving…' : 'I didn’t travel today'}
             </button>
-            <p className="today__skip-note">Skips today’s usual journey</p>
+            <p className="today__skip-note">Skips all of today’s usual journeys</p>
           </section>
         )}
 
