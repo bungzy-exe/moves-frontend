@@ -17,11 +17,11 @@ export default function AppBar({ email }: AppBarProps) {
   return (
     <header className="app-bar">
       <span className="app-bar__brand">
-        <img src={logoSmall} alt="" width={32} height={32} />
+        <img src={logoSmall} alt="" width={24} height={24} />
         <span className="app-bar__wordmark">moves</span>
       </span>
       <Link className="app-bar__avatar" to="/me" aria-label="Me">
-        {email ? initialsFrom(email) : ''}
+        <span className="app-bar__initials">{email ? initialsFrom(email) : ''}</span>
       </Link>
     </header>
   )
