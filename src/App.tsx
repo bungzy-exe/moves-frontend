@@ -16,6 +16,7 @@ import TodayPage from './pages/TodayPage'
 import UsualJourneyPage from './pages/UsualJourneyPage'
 import WelcomePage from './pages/WelcomePage'
 import MyPlacesPage from './pages/MyPlacesPage'
+import UpcomingPage from './pages/UpcomingPage'
 
 export default function App() {
   return (
@@ -31,6 +32,7 @@ export default function App() {
       <Route path="/journeys/new" element={<NewJourneyPage />} />
       <Route path="/journeys/:id" element={<JourneyDetailsPage />} />
       <Route path="/journeys/:id/edit" element={<NewJourneyPage />} />
+      <Route path="/upcoming" element={<UpcomingPage />} />
       <Route path="/usual/:id" element={<UsualJourneyPage />} />
       <Route path="/review" element={<ReviewPage />} />
       <Route path="/review/journeys" element={<ReviewJourneysPage />} />

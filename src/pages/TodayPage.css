@@ -244,3 +244,22 @@ a.today__source:focus-visible {
   outline: 2px solid var(--moves-color-border-focus);
   outline-offset: 2px;
 }
+
+.today__upcoming {
+  display: grid;
+  grid-template-columns: 20px minmax(0, 1fr) 6px;
+  align-items: center;
+  gap: var(--moves-space-md);
+  padding: var(--moves-space-md) var(--moves-space-lg);
+  border-radius: var(--moves-radius-md);
+  background: var(--moves-color-bg-surface);
+  color: var(--moves-color-text-primary);
+  font-size: 14px;
+  line-height: 20px;
+  text-decoration: none;
+}
+
+.today__upcoming:focus-visible {
+  outline: 2px solid var(--moves-color-border-focus);
+  outline-offset: 2px;
+}

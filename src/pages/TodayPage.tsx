@@ -6,6 +6,7 @@ import {
   deleteJourney,
   listJourneys,
   listMissingDays,
+  listPlanned,
   restoreJourney,
   setNoTravel,
   toDateKey,
@@ -14,6 +15,7 @@ import {
 } from '../api/journeys'
 import { listUsualJourneys, type UsualJourney } from '../api/usualJourneys'
 import clockIcon from '../assets/icon-clock.svg'
+import chevronRight from '../assets/icon-chevron-right.svg'
 import plusWhiteIcon from '../assets/icon-plus-white.svg'
 import AnswerCard from '../components/AnswerCard'
 import CarReferenceSheet from '../components/CarReferenceSheet'
@@ -76,6 +78,7 @@ export default function TodayPage() {
   const [recorded, setRecorded] = useState<Journey[]>([])
   const [noTravel, setNoTravelState] = useState(false)
   const [missingDays, setMissingDays] = useState<string[]>([])
+  const [plannedCount, setPlannedCount] = useState(0)
   const [dayBusy, setDayBusy] = useState(false)
   const [dayFailed, setDayFailed] = useState(false)
   const [saving, setSaving] = useState<AnswerState | null>(null)
@@ -102,6 +105,9 @@ export default function TodayPage() {
     })
     listMissingDays(toDateKey(new Date())).then((result) => {
       if (result.status === 'ok') setMissingDays(result.dates)
+    })
+    listPlanned().then((result) => {
+      if (result.status === 'ok') setPlannedCount(result.planned.length)
     })
     listJourneys(toDateKey(new Date())).then((result) => {
       if (result.status === 'ok') {
@@ -323,6 +329,14 @@ export default function TodayPage() {
         {!unreachable && !loading && (
           <>
         <MissingDaysBanner dates={missingDays} />
+
+        {plannedCount > 0 && (
+          <Link className="today__upcoming" to="/upcoming">
+            <img src={clockIcon} alt="" width={20} height={20} />
+            <span>Upcoming journeys · {plannedCount} scheduled</span>
+            <img src={chevronRight} alt="" width={6} height={11} />
+          </Link>
+        )}
 
         {dayFailed && (
           <Banner title="Couldn’t save your day" body="Check your connection and try again." />
