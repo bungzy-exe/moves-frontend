@@ -2,6 +2,7 @@ import { useCallback, useEffect, useState } from 'react'
 import { Link, Navigate, useLocation, useNavigate, useParams } from 'react-router'
 import {
   answerUsualJourney,
+  confirmJourney,
   deleteJourney,
   listJourneys,
   restoreJourney,
@@ -19,6 +20,7 @@ import AnswerCard from '../components/AnswerCard'
 import Banner from '../components/Banner'
 import Button from '../components/Button'
 import DateSheet from '../components/DateSheet'
+import PlannedAnswerCard from '../components/PlannedAnswerCard'
 import RecordedJourneyRow from '../components/RecordedJourneyRow'
 import TabBar from '../components/TabBar'
 import Toast from '../components/Toast'
@@ -58,6 +60,8 @@ function PastDay({ date }: { date: string }) {
   const location = useLocation()
   const [usuals, setUsuals] = useState<UsualJourney[] | null>(null)
   const [recorded, setRecorded] = useState<Journey[] | null>(null)
+  const [plannedOnDay, setPlannedOnDay] = useState<Journey[]>([])
+  const [planBusy, setPlanBusy] = useState<string | null>(null)
   const [noTravel, setNoTravelState] = useState(false)
   const [answeredHere, setAnsweredHere] = useState(
     () => (location.state as { toast?: string } | null)?.toast !== undefined,
@@ -77,6 +81,7 @@ function PastDay({ date }: { date: string }) {
     const result = await listJourneys(date)
     if (result.status === 'ok') {
       setRecorded(result.journeys)
+      setPlannedOnDay(result.planned)
       setNoTravelState(result.noTravel)
     }
     return result.status
@@ -96,6 +101,7 @@ function PastDay({ date }: { date: string }) {
       else if (result.status !== 'ok') setUnreachable(true)
       else {
         setRecorded(result.journeys)
+        setPlannedOnDay(result.planned)
         setNoTravelState(result.noTravel)
       }
     })
@@ -205,6 +211,35 @@ function PastDay({ date }: { date: string }) {
     setToast({ message: 'Couldn’t undo. Check your connection and try again.' })
   }
 
+  async function handleAsPlanned(journey: Journey) {
+    setPlanBusy(journey._id)
+    const result = await confirmJourney(journey._id)
+    if (result.status === 'ok') {
+      await reloadDay()
+      setAnsweredHere(true)
+      setToast({ message: 'Recorded as planned' })
+    } else if (result.status === 'logged-out') {
+      navigate('/login', { replace: true })
+    } else {
+      setToast({ message: 'Couldn’t save. Check your connection and try again.' })
+    }
+    setPlanBusy(null)
+  }
+
+  async function handleDidntTravel(journey: Journey) {
+    setPlanBusy(journey._id)
+    const result = await deleteJourney(journey._id)
+    if (result === 'ok' || result === 'not-found') {
+      setPlannedOnDay((current) => current.filter((item) => item._id !== journey._id))
+      setToast({ message: 'Plan removed', restoreId: journey._id })
+    } else if (result === 'logged-out') {
+      navigate('/login', { replace: true })
+    } else {
+      setToast({ message: 'Couldn’t remove the plan. Check your connection and try again.' })
+    }
+    setPlanBusy(null)
+  }
+
   async function handleNoTravel(value: boolean) {
     setDayBusy(true)
     setDayFailed(false)
@@ -293,6 +328,23 @@ function PastDay({ date }: { date: string }) {
 
         {intro && <p className="past-day__intro">{intro}</p>}
 
+        {plannedOnDay.length > 0 && (
+          <section className="past-day__section" aria-labelledby="past-planned">
+            <h2 className="past-day__label" id="past-planned">
+              Planned · needs your answer · {plannedOnDay.length}
+            </h2>
+            {plannedOnDay.map((journey) => (
+              <PlannedAnswerCard
+                key={journey._id}
+                journey={journey}
+                busy={planBusy === journey._id}
+                onAsPlanned={() => handleAsPlanned(journey)}
+                onDidntTravel={() => handleDidntTravel(journey)}
+              />
+            ))}
+          </section>
+        )}
+        
         {open.length > 0 && !noTravel && (
           <section className="past-day__section" aria-labelledby="past-needs-answer">
             <h2 className="past-day__label" id="past-needs-answer">
