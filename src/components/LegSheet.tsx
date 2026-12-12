@@ -350,6 +350,10 @@ export default function LegSheet({
           title={`${pickerTitle} · ${picking === 'from' ? 'From' : 'To'}`}
           places={places}
           nameOnly
+          suggestions={[
+            { label: 'Journey start', name: journeyFrom },
+            { label: 'Journey end', name: journeyTo },
+          ].filter((item) => item.name !== '')}
           onPick={(picked) => {
             if (picking === 'from') setFromName(picked.name)
             else setToName(picked.name)
