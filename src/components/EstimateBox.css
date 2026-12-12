@@ -1,9 +1,9 @@
 .estimate-box {
   display: flex;
   flex-direction: column;
-  gap: var(--moves-space-sm);
-  padding: var(--moves-space-lg);
-  border-radius: 20px;
+  gap: 4px;
+  padding: 12px 16px;
+  border-radius: 16px;
   background: var(--moves-color-bg-surface);
 }
 
@@ -15,26 +15,27 @@
 }
 
 .estimate-box__note {
-  font-size: 15px;
-  line-height: 22px;
+  font-size: 14px;
+  line-height: 20px;
+  font-weight: 500;
   color: var(--moves-color-text-secondary);
 }
 
 .estimate-box__source {
   display: flex;
   align-items: center;
-  gap: var(--moves-space-md);
-  margin-top: var(--moves-space-xs);
-  font-size: 15px;
+  gap: 8px;
+  font-size: 13px;
   font-weight: 500;
-  line-height: 20px;
+  line-height: 16px;
+  letter-spacing: 0.13px;
   color: var(--moves-color-action-secondary-fg);
 }
 
 .estimate-box__icon {
   flex: none;
-  width: 24px;
-  height: 24px;
+  width: 18px;
+  height: 18px;
   background-color: currentColor;
   mask-position: center;
   mask-repeat: no-repeat;
@@ -60,4 +61,9 @@ a.estimate-box__source {
 a.estimate-box__source:focus-visible {
   outline: 2px solid var(--moves-color-border-focus);
   outline-offset: 2px;
+}
+
+.estimate-box__chevron {
+  flex: none;
+  margin: 0 5px 0 auto;
 }

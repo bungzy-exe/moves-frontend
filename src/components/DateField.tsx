@@ -32,7 +32,7 @@ export default function DateField({ id, label, value, onChange }: DateFieldProps
         >
           {relativeDayLabel(value, todayKey)}
         </button>
-        <img className="time-field__chevron" src={chevronDown} alt="" width={20} height={20} />
+        <img className="time-field__chevron" src={chevronDown} alt="" width={12} height={7} />
       </div>
       {open && (
         <DateSheet

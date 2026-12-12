@@ -2,6 +2,7 @@ import { Link } from 'react-router'
 import infoIcon from '../assets/icon-info.svg'
 import { EMISSION_SOURCE, formatKg } from '../data/emissions'
 import './EstimateBox.css'
+import chevronRight from '../assets/icon-chevron-right.svg'
 
 type EstimateBoxProps = {
   grams: number | null | undefined
@@ -22,6 +23,7 @@ export default function EstimateBox({ grams, note }: EstimateBoxProps) {
           style={{ maskImage: `url("${infoIcon}")`, WebkitMaskImage: `url("${infoIcon}")` }}
         />
         {EMISSION_SOURCE} · How we calculate emissions
+        <img className="estimate-box__chevron" src={chevronRight} alt="" width={6} height={11} />
       </Link>
     </section>
   )
