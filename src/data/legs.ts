@@ -1,10 +1,12 @@
-import { formatKg, GRAMS_PER_KM, legGrams, PROVISIONAL_MODES } from './emissions'
+import { formatKg, legFactor, legGrams, legPeople, PROVISIONAL_MODES, type CarType } from './emissions'
 import type { Mode } from './modes'
 
 type Leg = {
   mode: Mode
   distanceKm: number | null
   durationMin: number | null
+  carType?: CarType | null
+  people?: number | null
 }
 
 export const MODE_COLORS: Record<Mode, string> = {
@@ -44,7 +46,9 @@ export function legCo2Line(leg: Leg) {
   const grams = legGrams(leg)
   if (grams === null || leg.distanceKm === null) return 'CO₂e not included · no distance'
   const provisional = PROVISIONAL_MODES.includes(leg.mode) ? ' (provisional)' : ''
+  const people = legPeople(leg)
+  const share = people > 1 ? ` ÷ ${people} people` : ''
   return `${formatKg(grams)} CO₂e · ${formatNumber(leg.distanceKm)} km × ${formatNumber(
-    GRAMS_PER_KM[leg.mode],
-  )} g${provisional}`
+    legFactor(leg),
+  )} g${share}${provisional}`
 }

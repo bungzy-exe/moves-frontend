@@ -7,6 +7,8 @@ export type NewLeg = {
   distanceKm: number | null
   durationMin: number | null
   distanceSource: 'estimated' | 'calculated' | 'entered' | null
+  carType?: 'combustion' | 'electric' | null
+  people?: number | null
 }
 
 export type NewUsualJourney = {

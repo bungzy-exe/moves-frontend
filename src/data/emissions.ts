@@ -13,12 +13,38 @@ export const GRAMS_PER_KM: Record<Mode, number> = {
 
 export const PROVISIONAL_MODES: Mode[] = ['tram']
 
-type LegForEmissions = { mode: Mode; distanceKm: number | null }
+export type CarType = 'combustion' | 'electric'
+
+// UBA Austria 2024, BEV (Austrian electricity incl. imports): 28.8 g electricity supply
+// + 79.0 g vehicle production, no direct emissions.
+export const ELECTRIC_CAR_GRAMS_PER_KM = 107.8
+
+export const ELECTRIC_CAR_TEXT =
+  'Electric car: 107.8 g CO₂e per km (UBA Austria 2024: 28.8 g electricity supply, Austrian mix incl. imports, plus 79.0 g making the car; no exhaust emissions).'
+export const CAR_PEOPLE_TEXT =
+  'People in the car: the car’s CO₂e is divided by the number of people, you included. An assumption of Moves, not a UBA figure.'
+
+type LegForEmissions = {
+  mode: Mode
+  distanceKm: number | null
+  carType?: CarType | null
+  people?: number | null
+}
+
+export function legFactor(leg: Pick<LegForEmissions, 'mode' | 'carType'>) {
+  return leg.mode === 'car' && leg.carType === 'electric'
+    ? ELECTRIC_CAR_GRAMS_PER_KM
+    : GRAMS_PER_KM[leg.mode]
+}
+
+export function legPeople(leg: Pick<LegForEmissions, 'mode' | 'people'>) {
+  return leg.mode === 'car' && leg.people && leg.people > 1 ? leg.people : 1
+}
 
 export function legGrams(leg: LegForEmissions) {
-  const factor = GRAMS_PER_KM[leg.mode]
+  const factor = legFactor(leg)
   if (factor === 0) return 0
-  return leg.distanceKm === null ? null : leg.distanceKm * factor
+  return leg.distanceKm === null ? null : (leg.distanceKm * factor) / legPeople(leg)
 }
 
 export function journeyGrams(legs: LegForEmissions[]) {

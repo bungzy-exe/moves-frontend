@@ -170,6 +170,8 @@ export default function SetupPage() {
         distanceKm: leg.distanceKm,
         durationMin: leg.durationMin,
         distanceSource: leg.distanceKm !== null ? (leg.estimated ? 'estimated' : 'entered') : null,
+        carType: leg.mode === 'car' ? (leg.carType ?? 'combustion') : null,
+        people: leg.mode === 'car' ? (leg.people ?? 1) : null,
       })),
     })
     setSaving(false)

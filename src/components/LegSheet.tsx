@@ -2,7 +2,7 @@ import { useState } from 'react'
 import type { Place } from '../api/places'
 import { canEstimate, estimateRoute, type Point } from '../api/routing'
 import searchIcon from '../assets/icon-search.svg'
-import { formatKg, GRAMS_PER_KM, legGrams, PROVISIONAL_MODES } from '../data/emissions'
+import { formatKg, legFactor, legGrams, legPeople, PROVISIONAL_MODES, type CarType } from '../data/emissions'
 import { MODES, modeInfo, type Mode } from '../data/modes'
 import BottomSheet from './BottomSheet'
 import Button from './Button'
@@ -21,6 +21,8 @@ export type LegValues = {
   durationMin: number | null
   estimated?: boolean
   distanceUnknown?: boolean
+  carType?: CarType | null
+  people?: number | null
 }
 
 export type LegDraft = Omit<LegValues, 'mode'> & { mode: Mode | null }
@@ -53,18 +55,30 @@ function readNumber(text: string): number | null | 'invalid' {
   return number
 }
 
-function co2Line(mode: Mode, distanceKm: number | null | 'invalid') {
+function co2Line(
+  mode: Mode,
+  distanceKm: number | null | 'invalid',
+  carType: CarType,
+  people: number,
+) {
   if (mode === 'walk') return 'This transport: 0 kg CO₂e. Walking counts as 0.'
   if (mode === 'bike') return 'This transport: 0 kg CO₂e. Cycling counts as 0.'
   if (distanceKm === null || distanceKm === 'invalid') {
     return 'This transport’s CO₂e appears once it has a distance.'
   }
-  const label = modeInfo(mode).label.toLowerCase()
-  const grams = legGrams({ mode, distanceKm })
+  const label =
+    mode === 'car'
+      ? carType === 'electric'
+        ? 'electric car'
+        : 'combustion engine car'
+      : modeInfo(mode).label.toLowerCase()
+  const leg = { mode, distanceKm, carType, people }
+  const grams = legGrams(leg)
   const km = distanceKm.toLocaleString('en-GB', { maximumFractionDigits: 1 })
-  const factor = GRAMS_PER_KM[mode].toLocaleString('en-GB', { maximumFractionDigits: 1 })
+  const factor = legFactor(leg).toLocaleString('en-GB', { maximumFractionDigits: 1 })
+  const share = legPeople(leg) > 1 ? ` ÷ ${legPeople(leg)} people` : ''
   const provisional = PROVISIONAL_MODES.includes(mode) ? ', provisional' : ''
-  return `This transport: ${formatKg(grams ?? 0)} CO₂e · ${km} km × ${factor} g (${label}${provisional}).`
+  return `This transport: ${formatKg(grams ?? 0)} CO₂e · ${km} km × ${factor} g${share} (${label}${provisional}).`
 }
 
 export default function LegSheet({
@@ -97,6 +111,8 @@ export default function LegSheet({
   const [estimating, setEstimating] = useState(false)
   const [estimated, setEstimated] = useState(initial.estimated ?? false)
   const [estimateNote, setEstimateNote] = useState<string | null>(null)
+  const [carType, setCarType] = useState<CarType>(initial.carType ?? 'combustion')
+  const [people, setPeople] = useState(initial.people ?? 1)
   const askUnknown = wording === 'transport'
   const [unknown, setUnknown] = useState(
     initial.distanceUnknown ?? (askUnknown && initial.mode !== null && initial.distanceKm === null),
@@ -145,6 +161,8 @@ export default function LegSheet({
       distanceKm: unknown || distanceKm === 'invalid' ? null : distanceKm,
       durationMin: durationMin === 'invalid' || durationMin === null ? null : Math.round(durationMin),
       estimated, distanceUnknown: unknown,
+      carType: mode === 'car' ? carType : null,
+      people: mode === 'car' ? people : null,
     })
   }
 
@@ -196,6 +214,56 @@ export default function LegSheet({
           ))}
         </div>
       </fieldset>
+
+      {mode === 'car' && (
+        <div className="leg-sheet__people">
+          <div className="leg-sheet__people-text">
+            <span className="leg-sheet__people-title">People in the car</span>
+            <span className="leg-sheet__help">Including you. The car’s CO₂e is shared.</span>
+          </div>
+          <div className="leg-sheet__stepper">
+            <button
+              type="button"
+              aria-label="Fewer people"
+              disabled={people <= 1}
+              onClick={() => setPeople(people - 1)}
+            >
+              −
+            </button>
+            <span aria-live="polite">{people}</span>
+            <button
+              type="button"
+              aria-label="More people"
+              disabled={people >= 9}
+              onClick={() => setPeople(people + 1)}
+            >
+              +
+            </button>
+          </div>
+        </div>
+      )}
+
+      {mode === 'car' && (
+        <fieldset className="leg-sheet__group">
+          <legend className="leg-sheet__label">Car type</legend>
+          <div className="leg-sheet__chips">
+            <Chip
+              label="Combustion engine car"
+              selected={carType === 'combustion'}
+              onClick={() => setCarType('combustion')}
+            />
+            <Chip
+              label="Electric car"
+              selected={carType === 'electric'}
+              onClick={() => setCarType('electric')}
+            />
+          </div>
+          <p className="leg-sheet__help">
+            Electric: charging electricity and making the car count, so not zero. Hybrid? Choose
+            Combustion engine car.
+          </p>
+        </fieldset>
+      )}
 
       {sameAsJourney ? (
         <div className="leg-sheet__route">
@@ -321,8 +389,10 @@ export default function LegSheet({
         </>
       ) : null}
 
+      
+
       {wording === 'transport' && mode !== null && (
-        <p className="leg-sheet__co2">{co2Line(mode, unknown ? null : readNumber(distance))}</p>
+        <p className="leg-sheet__co2">{co2Line(mode, unknown ? null : readNumber(distance), carType, people)}</p>
       )}
 
       <div className="leg-sheet__actions">

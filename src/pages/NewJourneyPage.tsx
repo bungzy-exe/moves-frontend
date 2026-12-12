@@ -205,6 +205,8 @@ export default function NewJourneyPage() {
         distanceKm: leg.distanceKm,
         durationMin: leg.durationMin,
         distanceSource: leg.distanceKm === null ? null : leg.estimated ? 'estimated' : 'entered',
+        carType: leg.mode === 'car' ? (leg.carType ?? 'combustion') : null,
+        people: leg.mode === 'car' ? (leg.people ?? 1) : null,
       })),
       reasons,
       reasonNote,
@@ -412,6 +414,8 @@ export default function NewJourneyPage() {
           distanceKm: leg.distanceKm,
           durationMin: leg.durationMin,
           estimated: leg.distanceSource === 'estimated',
+          carType: leg.carType ?? null,
+          people: leg.people ?? null,
         })),
       )
     })
@@ -453,6 +457,8 @@ export default function NewJourneyPage() {
           distanceKm: leg.distanceKm,
           durationMin: leg.durationMin,
           estimated: leg.distanceSource === 'estimated',
+          carType: leg.carType ?? null,
+          people: leg.people ?? null,
         })),
       )
     })
@@ -747,7 +753,7 @@ export default function NewJourneyPage() {
           onClose={() => setNoteOpen(false)}
         />
       )}
-      
+
       {sheet && (
         <LegSheet
           open
