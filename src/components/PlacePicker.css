@@ -131,3 +131,5 @@
   flex-direction: column;
   gap: var(--moves-space-md);
 }
+
+.place-picker:focus { outline: none; }

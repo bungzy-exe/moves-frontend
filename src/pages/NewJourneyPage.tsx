@@ -31,6 +31,7 @@ import { formatKg, journeyGrams, legGrams } from '../data/emissions'
 import { DAYS, modeInfo, type Day } from '../data/modes'
 import { isPastDateKey } from '../data/days'
 import type { Point } from '../api/routing'
+import { REASONS } from '../data/reasons'
 import './NewJourneyPage.css'
 
 type JourneyLeg = LegValues & { key: number; fromUsual?: boolean }
@@ -57,14 +58,6 @@ function currentTimeRounded() {
   return `${hours}:${minutes}`
 }
 
-const REASONS = [
-  'Carrying things',
-  'Short on time',
-  'No other way',
-  'Weather',
-  'Travelling with others',
-  'Other',
-]
 
 const WEEKDAYS: Day[] = ['sun', 'mon', 'tue', 'wed', 'thu', 'fri', 'sat']
 

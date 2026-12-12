@@ -42,7 +42,10 @@ export default function PlacePicker({
 
   useEffect(() => {
     const dialog = dialogRef.current
-    if (dialog && !dialog.open) dialog.showModal()
+    if (dialog && !dialog.open) {
+      dialog.showModal()
+      dialog.focus()
+    }
   }, [])
 
   const typed = query.trim()
@@ -120,6 +123,7 @@ export default function PlacePicker({
   return (
     <dialog
       ref={dialogRef}
+      tabIndex={-1}
       className="place-picker"
       aria-labelledby="place-picker-title"
       onCancel={(event) => {
