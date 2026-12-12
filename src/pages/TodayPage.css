@@ -263,3 +263,40 @@ a.today__source:focus-visible {
   outline: 2px solid var(--moves-color-border-focus);
   outline-offset: 2px;
 }
+
+.today__waiting {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--moves-space-xs);
+  text-align: center;
+}
+
+.today__waiting .today__note {
+  align-self: stretch;
+  text-align: left;
+}
+
+.today__skip {
+  min-height: var(--moves-size-touch-min);
+  padding: 0 var(--moves-space-md);
+  border: 0;
+  background: transparent;
+  font: inherit;
+  font-size: 16px;
+  font-weight: 500;
+  color: var(--moves-color-text-primary);
+  cursor: pointer;
+}
+
+.today__skip:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+
+.today__skip-note {
+  margin: 0;
+  font-size: 13px;
+  line-height: 16px;
+  color: var(--moves-color-text-secondary);
+}

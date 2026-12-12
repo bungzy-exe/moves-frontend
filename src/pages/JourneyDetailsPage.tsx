@@ -21,6 +21,8 @@ import {
   GRAMS_PER_KM,
   journeyGrams,
   legGrams,
+  legFactor,
+  legPeople,
   PROVISIONAL_MODES,
 } from '../data/emissions'
 import { dominantMode, modeInfo, type Mode } from '../data/modes'
@@ -92,6 +94,7 @@ export default function JourneyDetailsPage() {
   const location = useLocation()
   const [journey, setJourney] = useState<Journey | null>(null)
   const [backTo] = useState(() => (location.state as { backTo?: string } | null)?.backTo ?? null)
+  const [todayKey] = useState(() => toDateKey(new Date()))
   const [distanceLeg, setDistanceLeg] = useState<string | null>(null)
   const [distanceSaving, setDistanceSaving] = useState(false)
   const [distanceFailed, setDistanceFailed] = useState(false)
@@ -197,6 +200,140 @@ export default function JourneyDetailsPage() {
             <Banner title="Couldn’t load this journey" body="Check your connection and try again." />
           )}
         </div>
+      </main>
+    )
+  }
+
+  if (journey.planned && journey.date === todayKey) {
+    const todayKm = journeyDistance(journey)
+    const todayGrams = journeyGrams(journey.legs)
+    const todayStarts = legStartTimes(journey.startTime, journey.legs)
+    const only = journey.legs.length === 1 ? journey.legs[0] : null
+    let estimate = 'CO₂e appears once the plan has a distance.'
+    if (todayGrams !== null) {
+      let how = ''
+      if (only && legFactor(only) > 0 && only.distanceKm !== null) {
+        const people = legPeople(only)
+        const who = people > 1 ? ` ÷ ${people} people` : only.mode === 'car' ? ', one person' : ''
+        const kind =
+          only.mode === 'car'
+            ? only.carType === 'electric'
+              ? ', electric car'
+              : ', combustion engine car assumed'
+            : ''
+        how = ` (${formatNumber(only.distanceKm)} km × ${formatNumber(legFactor(only))} g${who}${kind})`
+      }
+      estimate = `Estimated CO₂e if you travel as planned: ${formatKg(todayGrams)}${how}.`
+    }
+
+    return (
+      <main className="journey-details">
+        {bar}
+
+        <div className="journey-details__content">
+          {deleteFailed && (
+            <Banner title="Couldn’t remove this plan" body="Check your connection and try again." />
+          )}
+
+          <div className="journey-details__intro">
+            <p className="journey-details__meta">
+              Today · planned{journey.startTime ? `, starting ${journey.startTime}` : ''}
+            </p>
+            <h2 className="journey-details__title">
+              {journey.fromName} → {journey.toName}
+            </h2>
+          </div>
+
+          <dl className="journey-details__stats">
+            <div>
+              <dt className="sr-only">Distance</dt>
+              <dd>
+                <strong>{todayKm === null ? '—' : formatNumber(todayKm)}</strong> km
+              </dd>
+            </div>
+          </dl>
+
+          <p className="journey-details__note">{estimate}</p>
+
+          <section className="journey-details__timeline" aria-label="Planned journey">
+            <ol className="journey-details__legs">
+              {journey.legs.map((leg, index) => {
+                const info = modeInfo(leg.mode)
+                const headline = [
+                  info.label,
+                  leg.distanceKm === null ? 'distance unknown' : `${formatNumber(leg.distanceKm)} km`,
+                  leg.durationMin === null ? null : `${leg.durationMin} min`,
+                ]
+                  .filter(Boolean)
+                  .join(' · ')
+                const source = legSourceLine(leg, journey)
+                return (
+                  <li key={leg._id} className="journey-details__leg">
+                    <span className="journey-details__time">{todayStarts[index] ?? ''}</span>
+                    <span
+                      className="journey-details__line"
+                      style={{ background: MODE_COLORS[leg.mode] }}
+                    />
+                    <img src={info.icon} alt="" width={22} height={22} />
+                    <div className="journey-details__leg-text">
+                      <p className="journey-details__leg-title">{headline}</p>
+                      {journey.legs.length > 1 && (
+                        <p className="journey-details__leg-line">
+                          {leg.fromName} → {leg.toName}
+                        </p>
+                      )}
+                      <p className="journey-details__leg-line">{legCo2Line(leg)}</p>
+                      {source && <p className="journey-details__leg-source">{source}</p>}
+                    </div>
+                  </li>
+                )
+              })}
+            </ol>
+          </section>
+
+          <button
+            type="button"
+            className="journey-details__source"
+            onClick={() => setShowCalculation(true)}
+          >
+            <span
+              className="journey-details__icon journey-details__icon--small"
+              aria-hidden="true"
+              style={{ maskImage: `url("${infoIcon}")`, WebkitMaskImage: `url("${infoIcon}")` }}
+            />
+            <span>Estimated · {EMISSION_SOURCE} · How we calculate emissions</span>
+          </button>
+
+          <div className="journey-details__actions">
+            <Button variant="secondary" href={`/journeys/${journey._id}/edit`}>
+              Edit plan
+            </Button>
+            <button
+              type="button"
+              className="journey-details__delete"
+              aria-label="Remove plan"
+              onClick={() => setConfirmingDelete(true)}
+            >
+              <img src={trashIcon} alt="" width={24} height={24} />
+            </button>
+          </div>
+        </div>
+
+        {toast && <Toast message={toast} />}
+
+        {confirmingDelete && (
+          <ConfirmDialog
+            title="Remove this plan?"
+            body="It disappears from your plans. You can undo this right after."
+            cancelLabel="Keep it"
+            confirmLabel="Remove"
+            onCancel={() => setConfirmingDelete(false)}
+            onConfirm={handleDelete}
+          />
+        )}
+        {showCalculation && (
+          <CalculationSheet legs={journey.legs} onClose={() => setShowCalculation(false)} />
+        )}
       </main>
     )
   }
@@ -524,7 +661,7 @@ export default function JourneyDetailsPage() {
             {journey.reasonNote && <p className="journey-details__why-note">{journey.reasonNote}</p>}
           </div>
         )}
-        
+
         <button type="button" className="journey-details__source" onClick={() => setShowCalculation(true)}>
           <span
             className="journey-details__icon journey-details__icon--small"

@@ -439,7 +439,7 @@ export default function TodayPage() {
           </p>
         )}
 
-        {!firstUse && (noTravel || (showNotRecorded && journeys !== null)) && (
+        {!firstUse && (noTravel || (showNotRecorded && laterToday.length === 0 && journeys !== null)) && (
           <DayStatusCard
             noTravel={noTravel}
             skippedCount={skippedByNoTravel}
@@ -518,6 +518,24 @@ export default function TodayPage() {
                 href={`/usual/${journey._id}?date=${toDateKey(now)}`}
               />
             ))}
+          </section>
+        )}
+
+        {!firstUse && showNotRecorded && laterToday.length > 0 && journeys !== null && (
+          <section className="today__waiting" aria-label="Nothing recorded yet">
+            <p className="today__note">
+              Nothing recorded yet today. A usual journey asks how it went once its usual arrival
+              time has passed.
+            </p>
+            <button
+              type="button"
+              className="today__skip"
+              disabled={dayBusy}
+              onClick={() => handleNoTravel(true)}
+            >
+              {dayBusy ? 'Saving…' : 'I didn’t travel today'}
+            </button>
+            <p className="today__skip-note">Skips today’s usual journey</p>
           </section>
         )}
 
