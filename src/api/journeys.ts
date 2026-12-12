@@ -18,6 +18,7 @@ export type NewJourney = {
   to: JourneyPlace
   legs: NewLeg[]
   reasons: string[]
+  reasonNote?: string
   usualJourneyId?: string | null
   repeatDays?: Day[]
 }
@@ -32,9 +33,12 @@ export type Journey = {
   toName: string
   legs: SavedLeg[]
   reasons: string[]
+  reasonNote?: string
   source: 'added' | 'usual' | 'changed' | 'skipped'
   usualJourneyId: string | null
   fromNoTravel?: boolean
+  planned?: boolean
+  asPlanned?: boolean
 }
 
 export type SaveJourneyResult =
@@ -46,7 +50,7 @@ export type UsualAnswer = 'usual' | 'skipped'
 export type DeleteJourneyResult = 'ok' | 'not-found' | 'logged-out' | 'unreachable'
 
 export type ListJourneysResult =
-  | { status: 'ok'; journeys: Journey[]; noTravel: boolean }
+  | { status: 'ok'; journeys: Journey[]; planned: Journey[]; noTravel: boolean }
   | { status: 'logged-out' | 'unreachable' }
 
 export function toDateKey(date: Date) {
@@ -133,8 +137,8 @@ export async function listJourneys(date: string): Promise<ListJourneysResult> {
     })
     if (response.status === 401) return { status: 'logged-out' }
     if (!response.ok) return { status: 'unreachable' }
-    const data = (await response.json()) as { journeys: Journey[]; noTravel?: boolean }
-    return { status: 'ok', journeys: data.journeys, noTravel: data.noTravel === true }
+    const data = (await response.json()) as { journeys: Journey[]; planned?: Journey[]; noTravel?: boolean }
+    return { status: 'ok', journeys: data.journeys, planned: data.planned ?? [], noTravel: data.noTravel === true }
   } catch {
     return { status: 'unreachable' }
   }
@@ -217,6 +221,30 @@ export async function setLegDistance(
     if (!response.ok) return { status: 'unreachable' }
     const data = (await response.json()) as { journey: Journey }
     return { status: 'ok', journey: data.journey }
+  } catch {
+    return { status: 'unreachable' }
+  }
+}
+
+export function confirmJourney(id: string) {
+  return sendJourney('POST', `/api/journeys/${encodeURIComponent(id)}/confirm`)
+}
+
+export function unconfirmJourney(id: string) {
+  return sendJourney('POST', `/api/journeys/${encodeURIComponent(id)}/unconfirm`)
+}
+
+export type ListPlannedResult =
+  | { status: 'ok'; planned: Journey[] }
+  | { status: 'logged-out' | 'unreachable' }
+
+export async function listPlanned(): Promise<ListPlannedResult> {
+  try {
+    const response = await fetch('/api/journeys/upcoming', { credentials: 'same-origin' })
+    if (response.status === 401) return { status: 'logged-out' }
+    if (!response.ok) return { status: 'unreachable' }
+    const data = (await response.json()) as { planned: Journey[] }
+    return { status: 'ok', planned: data.planned }
   } catch {
     return { status: 'unreachable' }
   }

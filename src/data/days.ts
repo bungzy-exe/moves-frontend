@@ -35,11 +35,15 @@ export function isPastDateKey(value: string | undefined | null): value is string
 
 export function usualJourneysOn(journeys: UsualJourney[], date: string) {
   const weekday = WEEKDAYS[parseDateKey(date).getDay()]
-  return journeys.filter(
-    (journey) =>
-      (journey.days.length === 0 || journey.days.includes(weekday)) &&
-      (!journey.createdAt || toDateKey(new Date(journey.createdAt)) <= date),
-  )
+  return journeys.filter((journey) => {
+    if (!(journey.days.length === 0 || journey.days.includes(weekday))) return false
+    if (!journey.createdAt) return true
+    const created = new Date(journey.createdAt)
+    const createdDay = toDateKey(created)
+    if (createdDay !== date) return createdDay < date
+    const createdTime = `${String(created.getHours()).padStart(2, '0')}:${String(created.getMinutes()).padStart(2, '0')}`
+    return journey.startTime === null || journey.startTime > createdTime
+  })
 }
 
 export function dayPath(date: string) {

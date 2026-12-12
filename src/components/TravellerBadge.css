@@ -1,0 +1,16 @@
+.traveller-badge {
+  display: flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: 60px;
+  height: 60px;
+  border-radius: 14px;
+  background: var(--moves-color-bg-canvas, #fff);
+}
+
+.traveller-badge img {
+  width: 50px;
+  height: 50px;
+  object-fit: contain;
+}

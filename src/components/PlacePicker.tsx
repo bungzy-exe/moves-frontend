@@ -19,6 +19,7 @@ type PlacePickerProps = {
   onClose: () => void
   nameOnly?: boolean
   addsToMyPlaces?: boolean
+  suggestions?: { label: string; name: string }[]
 }
 
 export default function PlacePicker({
@@ -28,6 +29,7 @@ export default function PlacePicker({
   onClose,
   nameOnly = false,
   addsToMyPlaces = false,
+  suggestions,
 }: PlacePickerProps) {
   const dialogRef = useRef<HTMLDialogElement>(null)
   const [query, setQuery] = useState('')
@@ -234,6 +236,31 @@ export default function PlacePicker({
               onChange={(value) => setQuery(value.slice(0, 60))}
             />
           </form>
+
+          {suggestions && suggestions.length > 0 && (
+            <section className="place-picker__section" aria-labelledby="place-picker-journey">
+              <h3 id="place-picker-journey" className="place-picker__heading">
+                This journey
+              </h3>
+              <ul className="place-picker__list">
+                {suggestions.map((item) => (
+                  <li key={item.label}>
+                    <button
+                      type="button"
+                      className="place-picker__row"
+                      onClick={() => onPick({ name: item.name, place: { name: item.name, save: false } })}
+                    >
+                      <img src={placeIcon} alt="" width={20} height={20} />
+                      <span className="place-picker__text">
+                        <span className="place-picker__name">{item.name}</span>
+                        <span className="place-picker__detail">{item.label}</span>
+                      </span>
+                    </button>
+                  </li>
+                ))}
+              </ul>
+            </section>
+          )}
 
           <section className="place-picker__section" aria-labelledby="place-picker-mine">
             <h3 id="place-picker-mine" className="place-picker__heading">

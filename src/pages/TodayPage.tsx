@@ -3,10 +3,13 @@ import { Link, useLocation, useNavigate } from 'react-router'
 import { loadCurrentUser } from '../api/auth'
 import {
   answerUsualJourney,
+  confirmJourney,
   deleteJourney,
   listJourneys,
   listMissingDays,
+  listPlanned,
   restoreJourney,
+  unconfirmJourney,
   setNoTravel,
   toDateKey,
   type Journey,
@@ -14,6 +17,7 @@ import {
 } from '../api/journeys'
 import { listUsualJourneys, type UsualJourney } from '../api/usualJourneys'
 import clockIcon from '../assets/icon-clock.svg'
+import chevronRight from '../assets/icon-chevron-right.svg'
 import plusWhiteIcon from '../assets/icon-plus-white.svg'
 import AnswerCard from '../components/AnswerCard'
 import CarReferenceSheet from '../components/CarReferenceSheet'
@@ -24,6 +28,8 @@ import Button from '../components/Button'
 import DayStatusCard from '../components/DayStatusCard'
 import EmissionsCard from '../components/EmissionsCard'
 import MissingDaysBanner from '../components/MissingDaysBanner'
+import PlannedAnswerCard from '../components/PlannedAnswerCard'
+import PlannedLaterCard from '../components/PlannedLaterCard'
 import RecordedJourneyRow from '../components/RecordedJourneyRow'
 import TabBar from '../components/TabBar'
 import Toast from '../components/Toast'
@@ -34,13 +40,15 @@ import plusIcon from '../assets/icon-plus.svg'
 import { formatKm, journeyDistance } from '../data/distance'
 import { carGrams, EMISSION_SOURCE, formatKg, journeyGrams } from '../data/emissions'
 import type { Day } from '../data/modes'
+import { upcomingEntries } from '../data/upcoming'
 import './TodayPage.css'
+
 
 const WEEKDAYS: Day[] = ['sun', 'mon', 'tue', 'wed', 'thu', 'fri', 'sat']
 
 type ToastState = {
   message: string
-  undo?: { kind: 'delete' | 'restore'; id: string }
+  undo?: { kind: 'delete' | 'restore' | 'unconfirm'; id: string }
   link?: string
 }
 
@@ -76,13 +84,22 @@ export default function TodayPage() {
   const [recorded, setRecorded] = useState<Journey[]>([])
   const [noTravel, setNoTravelState] = useState(false)
   const [missingDays, setMissingDays] = useState<string[]>([])
+  const [plannedCount, setPlannedCount] = useState(0)
+  const [plannedToday, setPlannedToday] = useState<Journey[]>([])
+  const [planBusy, setPlanBusy] = useState<string | null>(null)
   const [dayBusy, setDayBusy] = useState(false)
   const [dayFailed, setDayFailed] = useState(false)
   const [saving, setSaving] = useState<AnswerState | null>(null)
   const [failed, setFailed] = useState<AnswerState | null>(null)
   const [toast, setToast] = useState<ToastState | null>(() => {
-    const state = location.state as { toast?: string; restoreId?: string; link?: string } | null
+    const state = location.state as {
+      toast?: string
+      restoreId?: string
+      deleteId?: string
+      link?: string
+    } | null
     if (!state?.toast) return null
+    if (state.deleteId) return { message: state.toast, undo: { kind: 'delete', id: state.deleteId } }
     if (state.restoreId) return { message: state.toast, undo: { kind: 'restore', id: state.restoreId } }
     return { message: state.toast, link: state.link }
   })
@@ -103,9 +120,17 @@ export default function TodayPage() {
     listMissingDays(toDateKey(new Date())).then((result) => {
       if (result.status === 'ok') setMissingDays(result.dates)
     })
+    listPlanned().then((result) => {
+       if (result.status === 'ok') {
+        setPlannedCount(
+          result.planned.filter((journey) => journey.date > toDateKey(new Date())).length,
+        )
+      }
+    })
     listJourneys(toDateKey(new Date())).then((result) => {
       if (result.status === 'ok') {
         setRecorded(result.journeys)
+        setPlannedToday(result.planned)
         setNoTravelState(result.noTravel)
         setDayLoaded(true)
       }
@@ -142,11 +167,21 @@ export default function TodayPage() {
     return () => clearInterval(timer)
   }, [])
 
+  const upcomingTotal = plannedCount + upcomingEntries([], journeys ?? []).length
+
   const nowTime = `${twoDigits(now.getHours())}:${twoDigits(now.getMinutes())}`
   const today = WEEKDAYS[now.getDay()]
-  const answeredIds = new Set(recorded.map((journey) => journey.usualJourneyId))
+  const answeredIds = new Set(
+    [...recorded, ...plannedToday].map((journey) => journey.usualJourneyId),
+  )
 
   const todaysUsual = (journeys ?? [])
+    .filter((journey) => {
+      if (!journey.createdAt || journey.startTime === null) return true
+      const created = new Date(journey.createdAt)
+      if (toDateKey(created) !== toDateKey(now)) return true
+      return journey.startTime > `${twoDigits(created.getHours())}:${twoDigits(created.getMinutes())}`
+    })
     .filter((journey) => journey.days.length === 0 || journey.days.includes(today))
     .filter((journey) => !answeredIds.has(journey._id))
     .sort(byStartTime)
@@ -155,6 +190,13 @@ export default function TodayPage() {
     (journey) => journey.startTime !== null && journey.startTime <= nowTime,
   )
   const laterToday = todaysUsual.filter(
+    (journey) => journey.startTime === null || journey.startTime > nowTime,
+  )
+
+  const plannedNeeds = plannedToday.filter(
+    (journey) => journey.startTime !== null && journey.startTime <= nowTime,
+  )
+  const plannedLater = plannedToday.filter(
     (journey) => journey.startTime === null || journey.startTime > nowTime,
   )
 
@@ -172,7 +214,7 @@ export default function TodayPage() {
   const percentLower =
     countedKm > 0 ? Math.round((1 - countedGrams / carGrams(countedKm)) * 100) : 0
   const skippedByNoTravel = skipped.filter((journey) => journey.fromNoTravel).length
-  const showNotRecorded = !noTravel && travelled.length === 0 && needsAnswer.length === 0
+  const showNotRecorded = !noTravel && travelled.length === 0 && needsAnswer.length + plannedNeeds.length === 0
 
   function usualModes(journey: Journey) {
     const usual = (journeys ?? []).find((item) => item._id === journey.usualJourneyId)
@@ -221,9 +263,39 @@ export default function TodayPage() {
     const fresh = await listJourneys(toDateKey(new Date()))
     if (fresh.status === 'ok') {
       setRecorded(fresh.journeys)
+      setPlannedToday(fresh.planned)
       setNoTravelState(fresh.noTravel)
     }
   }
+
+  async function handleAsPlanned(journey: Journey) {
+    setPlanBusy(journey._id)
+    const result = await confirmJourney(journey._id)
+    if (result.status === 'ok') {
+      await reloadDay()
+      setToast({ message: 'Journey recorded', undo: { kind: 'unconfirm', id: journey._id } })
+    } else if (result.status === 'logged-out') {
+      navigate('/login', { replace: true })
+    } else {
+      setToast({ message: 'Couldn’t save. Check your connection and try again.' })
+    }
+    setPlanBusy(null)
+  }
+
+  async function handleDidntTravel(journey: Journey) {
+    setPlanBusy(journey._id)
+    const result = await deleteJourney(journey._id)
+    if (result === 'ok' || result === 'not-found') {
+      setPlannedToday((current) => current.filter((item) => item._id !== journey._id))
+      setToast({ message: 'Plan removed', undo: { kind: 'restore', id: journey._id } })
+    } else if (result === 'logged-out') {
+      navigate('/login', { replace: true })
+    } else {
+      setToast({ message: 'Couldn’t remove the plan. Check your connection and try again.' })
+    }
+    setPlanBusy(null)
+  }
+
 
   async function handleNoTravel(value: boolean) {
     setDayBusy(true)
@@ -240,12 +312,31 @@ export default function TodayPage() {
 
   async function handleUndo(undo: NonNullable<ToastState['undo']>) {
     setToast(null)
+    if (undo.kind === 'unconfirm') {
+      const result = await unconfirmJourney(undo.id)
+      if (result.status === 'ok') {
+        await reloadDay()
+      } else if (result.status === 'logged-out') {
+        navigate('/login', { replace: true })
+      } else {
+        setToast({ message: 'Couldn’t undo. Check your connection and try again.' })
+      }
+      return
+    }
     if (undo.kind === 'restore') {
       const result = await restoreJourney(undo.id)
       if (result.status === 'ok') {
         const fresh = await listJourneys(toDateKey(new Date()))
         if (fresh.status === 'ok') {
           setRecorded(fresh.journeys)
+          setPlannedToday(fresh.planned)
+          listPlanned().then((planned) => {
+            if (planned.status === 'ok') {
+              setPlannedCount(
+                planned.planned.filter((item) => item.date > toDateKey(new Date())).length,
+              )
+            }
+          })
           setNoTravelState(fresh.noTravel)
         }
         return
@@ -265,6 +356,11 @@ export default function TodayPage() {
     const result = await deleteJourney(undo.id)
     if (result === 'ok' || result === 'not-found') {
       setRecorded((current) => current.filter((journey) => journey._id !== undo.id))
+      listPlanned().then((planned) => {
+        if (planned.status === 'ok') {
+          setPlannedCount(planned.planned.filter((item) => item.date > toDateKey(new Date())).length)
+        }
+      })
       return
     }
     if (result === 'logged-out') {
@@ -324,6 +420,14 @@ export default function TodayPage() {
           <>
         <MissingDaysBanner dates={missingDays} />
 
+        {upcomingTotal > 0 && (
+          <Link className="today__upcoming" to="/upcoming">
+            <img src={clockIcon} alt="" width={20} height={20} />
+            <span>Upcoming journeys · {upcomingTotal} scheduled</span>
+            <img src={chevronRight} alt="" width={6} height={11} />
+          </Link>
+        )}
+
         {dayFailed && (
           <Banner title="Couldn’t save your day" body="Check your connection and try again." />
         )}
@@ -353,7 +457,7 @@ export default function TodayPage() {
           </p>
         )}
 
-        {!firstUse && (noTravel || (showNotRecorded && journeys !== null)) && (
+        {!firstUse && (noTravel || (showNotRecorded && laterToday.length === 0 && journeys !== null)) && (
           <DayStatusCard
             noTravel={noTravel}
             skippedCount={skippedByNoTravel}
@@ -363,11 +467,20 @@ export default function TodayPage() {
           />
         )}
 
-        {needsAnswer.length > 0 && (
+        {needsAnswer.length + plannedNeeds.length > 0 && (
           <section className="today__section" aria-labelledby="needs-answer">
             <h2 className="today__section-label" id="needs-answer">
-              Needs your answer · {needsAnswer.length}
+              Needs your answer · {needsAnswer.length + plannedNeeds.length}
             </h2>
+            {plannedNeeds.map((journey) => (
+              <PlannedAnswerCard
+                key={journey._id}
+                journey={journey}
+                busy={planBusy === journey._id}
+                onAsPlanned={() => handleAsPlanned(journey)}
+                onDidntTravel={() => handleDidntTravel(journey)}
+              />
+            ))}
             {needsAnswer.map((journey) => (
               <div key={journey._id} className="today__answer">
                 {failed?.id === journey._id && (
@@ -402,17 +515,20 @@ export default function TodayPage() {
           </section>
         )}
 
-        {laterToday.length > 0 && (
+        {laterToday.length + plannedLater.length > 0 && (
           <section className="today__section" aria-labelledby="later-today">
             <div className="today__section-head">
               <h2 className="today__section-label" id="later-today">
-                Later today · {laterToday.length}
+                Later today · {laterToday.length + plannedLater.length}
               </h2>
               <span className="today__now">
                 <img src={clockIcon} alt="" width={16} height={16} />
                 Now {nowTime}
               </span>
             </div>
+            {plannedLater.map((journey) => (
+              <PlannedLaterCard key={journey._id} journey={journey} />
+            ))}
             {laterToday.map((journey) => (
               <UsualJourneyCard
                 key={journey._id}
@@ -420,6 +536,28 @@ export default function TodayPage() {
                 href={`/usual/${journey._id}?date=${toDateKey(now)}`}
               />
             ))}
+          </section>
+        )}
+
+        {!firstUse && showNotRecorded && laterToday.length > 0 && journeys !== null && (
+          <section className="today__waiting" aria-label="Nothing recorded yet">
+            <p className="today__note">
+              Nothing recorded yet today. A usual journey asks how it went once its usual arrival
+              time has passed.
+            </p>
+            <button
+              type="button"
+              className="today__skip"
+              disabled={dayBusy}
+              onClick={() => handleNoTravel(true)}
+            >
+              {dayBusy ? 'Saving…' : 'I didn’t travel today'}
+            </button>
+            <p className="today__skip-note">
+                {laterToday.length > 1
+                ? 'Skips all of today’s usual journeys'
+                : 'Skips today’s usual journey'}
+            </p>
           </section>
         )}
 

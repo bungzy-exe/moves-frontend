@@ -42,7 +42,7 @@ export default function DateSheet({ open, value, onDone, onClose }: DateSheetPro
   })
 
   const today = parseDateKey(todayKey)
-  const atCurrentMonth = shown.year === today.getFullYear() && shown.month === today.getMonth()
+  const atLastMonth = shown.year * 12 + shown.month >= today.getFullYear() * 12 + today.getMonth() + 12
   const monthTitle = new Date(shown.year, shown.month, 1).toLocaleDateString('en-GB', {
     month: 'long',
     year: 'numeric',
@@ -72,7 +72,7 @@ export default function DateSheet({ open, value, onDone, onClose }: DateSheetPro
           type="button"
           className="date-sheet__nav"
           aria-label="Next month"
-          disabled={atCurrentMonth}
+          disabled={atLastMonth}
           onClick={() => moveMonth(1)}
         >
           <img src={nextIcon} alt="" width={9} height={12} />
@@ -91,7 +91,6 @@ export default function DateSheet({ open, value, onDone, onClose }: DateSheetPro
           <div key={row} className="date-sheet__row" role="row">
             {cells.slice(row * 7, row * 7 + 7).map((cell, index) => {
               if (!cell) return <span key={`empty-${index}`} role="gridcell" />
-              const future = cell > todayKey
               const isSelected = cell === selected
               const day = parseDateKey(cell)
               return (
@@ -105,7 +104,6 @@ export default function DateSheet({ open, value, onDone, onClose }: DateSheetPro
                       day: 'numeric',
                       month: 'long',
                     })}
-                    disabled={future}
                     onClick={() => setSelected(cell)}
                   >
                     {day.getDate()}

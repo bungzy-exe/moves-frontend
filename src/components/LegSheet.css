@@ -198,3 +198,49 @@
 .leg-sheet__remove:only-child {
   margin: 0 auto;
 }
+
+.leg-sheet__people {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--moves-space-md);
+}
+
+.leg-sheet__people-text {
+  display: flex;
+  flex-direction: column;
+  gap: var(--moves-space-xs);
+}
+
+.leg-sheet__people-title {
+  font-size: 16px;
+  line-height: 22px;
+  font-weight: 500;
+  color: var(--moves-color-text-primary);
+}
+
+.leg-sheet__stepper {
+  display: flex;
+  align-items: center;
+  gap: var(--moves-space-md);
+  font-size: 20px;
+  font-weight: 500;
+  color: var(--moves-color-text-primary);
+}
+
+.leg-sheet__stepper button {
+  width: var(--moves-size-touch-min);
+  height: var(--moves-size-touch-min);
+  border: 1.5px solid var(--moves-color-action-secondary-border);
+  border-radius: var(--moves-radius-full);
+  background: transparent;
+  font-size: 24px;
+  line-height: 1;
+  color: var(--moves-color-action-secondary-fg);
+  cursor: pointer;
+}
+
+.leg-sheet__stepper button:disabled {
+  opacity: 0.4;
+  cursor: default;
+}

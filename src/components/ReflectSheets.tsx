@@ -7,6 +7,7 @@ import { weekRangeText } from '../data/week'
 import BottomSheet from './BottomSheet'
 import Button from './Button'
 import Chip from './Chip'
+import NoteField from './NoteField'
 import './ReflectSheets.css'
 
 function dayShort(date: string) {
@@ -90,26 +91,7 @@ export function NoteSheet({
           {link.kind !== 'week' && <p className="note-sheet__linked">{linkText(link, journeys)}</p>}
         </div>
 
-        <div className="note-sheet__field">
-          <div className="note-sheet__field-head">
-            <label className="note-sheet__label note-sheet__label--strong" htmlFor="week-note-text">
-              Note
-            </label>
-            <span className="note-sheet__label">Optional</span>
-          </div>
-          <textarea
-            id="week-note-text"
-            className="note-sheet__textarea"
-            rows={3}
-            maxLength={500}
-            value={text}
-            aria-describedby="week-note-help"
-            onChange={(event) => setText(event.target.value)}
-          />
-          <p className="note-sheet__help" id="week-note-help">
-            Only you can see your notes. Please don’t write names or health details.
-          </p>
-        </div>
+        <NoteField id="week-note-text" value={text} onChange={setText} />
 
         {failed && <p className="note-sheet__error">Couldn’t save your note. Check your connection and try again.</p>}
 
