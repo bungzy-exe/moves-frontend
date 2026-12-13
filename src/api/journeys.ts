@@ -17,6 +17,7 @@ export type NewJourney = {
   from: JourneyPlace
   to: JourneyPlace
   legs: NewLeg[]
+  purposes: string[]
   reasons: string[]
   reasonNote?: string
   usualJourneyId?: string | null
@@ -32,6 +33,7 @@ export type Journey = {
   toPlaceId: string | null
   toName: string
   legs: SavedLeg[]
+  purposes: string[]
   reasons: string[]
   reasonNote?: string
   source: 'added' | 'usual' | 'changed' | 'skipped'

@@ -17,6 +17,7 @@ export type NewUsualJourney = {
   startTime: string | null
   days: Day[]
   legs: NewLeg[]
+  purposes: string[]
 }
 
 export type SaveResult = 'ok' | 'invalid' | 'logged-out' | 'unreachable'
@@ -47,6 +48,7 @@ export type UsualJourney = {
   startTime: string | null
   days: Day[]
   legs: SavedLeg[]
+  purposes: string[]
   createdAt?: string
 }
 

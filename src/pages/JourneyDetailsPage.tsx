@@ -680,6 +680,14 @@ export default function JourneyDetailsPage() {
           </div>
         </section>
 
+        {journey.purposes?.length ? (
+          <div className="journey-details__why">
+            <p className="journey-details__why-label">Purpose</p>
+            <p className="journey-details__why-text">{journey.purposes.join(', ')}</p>
+          </div>
+        ) : null}
+
+        
         {journey.reasons.length > 0 && (
           <div className="journey-details__why">
             <p className="journey-details__why-label">Why</p>

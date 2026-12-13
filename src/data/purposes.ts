@@ -1,0 +1,1 @@
+export const PURPOSES = ['Study', 'Work', 'Errands', 'Leisure', 'Other'] as const
