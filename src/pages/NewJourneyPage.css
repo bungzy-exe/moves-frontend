@@ -174,7 +174,7 @@
 .new-journey__repeat {
   display: flex;
   flex-direction: column;
-  gap: var(--moves-space-sm);
+  gap: 0;
 }
 
 .new-journey__days {

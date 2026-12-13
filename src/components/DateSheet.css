@@ -7,9 +7,9 @@
 
 .date-sheet__title {
   margin: 0;
-  font-size: 20px;
+  font-size: 16px;
   font-weight: 500;
-  line-height: 26px;
+  line-height: 22px;
   text-align: center;
   color: var(--moves-color-text-primary);
 }
@@ -58,7 +58,7 @@
   border-radius: var(--moves-radius-full);
   background: transparent;
   font: inherit;
-  font-size: 18px;
+  font-size: 15px;
   line-height: 24px;
   color: var(--moves-color-text-primary);
   cursor: pointer;

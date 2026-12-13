@@ -14,7 +14,7 @@ import { upcomingEntries, type UpcomingEntry } from '../data/upcoming'
 import './DaysToRecordPage.css'
 
 function detail(entry: UpcomingEntry) {
-  const parts = [entry.kind === 'planned' ? 'Planned' : 'Usual', formatShortDay(entry.date)]
+  const parts = [formatShortDay(entry.date)]
   if (entry.startTime) parts.push(entry.startTime)
   parts.push(entry.legs.map((leg) => modeInfo(leg.mode).label).join(' + '))
   const km = journeyDistance(entry)
@@ -83,17 +83,22 @@ export default function UpcomingPage() {
 
         {groups.map((group) => (
           <section key={group.title} className="days-to-record__group">
-            <h2 className="days-to-record__count">{group.title}</h2>
+            <h2 className="days-to-record__label">{group.title}</h2>
             <ul className="days-to-record__list">
               {group.items.map((entry) => (
                 <li key={entry.key}>
-                  <Link className="days-to-record__day" to={entry.href}>
-                    <img src={clockIcon} alt="" width={24} height={24} />
+                  <Link className="days-to-record__day days-to-record__day--later" to={entry.href}>
+                    <img src={clockIcon} alt="" width={20} height={20} />
                     <span className="days-to-record__text">
                       <span className="days-to-record__date">
                         {entry.fromName} → {entry.toName}
                       </span>
-                      <span className="days-to-record__detail">{detail(entry)}</span>
+                      <span className="days-to-record__meta">
+                        <span className={`days-to-record__tag days-to-record__tag--${entry.kind}`}>
+                          {entry.kind === 'planned' ? 'Planned' : 'Usual'}
+                        </span>
+                        <span className="days-to-record__detail">{detail(entry)}</span>
+                      </span>
                     </span>
                     <img src={chevronRight} alt="" width={6} height={11} />
                   </Link>
@@ -104,7 +109,7 @@ export default function UpcomingPage() {
         ))}
 
         {onlyUsual && (
-          <Link className="days-to-record__note" to="/me">
+          <Link className="days-to-record__link" to="/me">
             Manage usual journeys in Me
           </Link>
         )}

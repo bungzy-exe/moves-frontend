@@ -36,6 +36,7 @@ export default function PlaceField({ id, label, value, helper, error, buttonRef,
         <span className={value ? 'place-field__value' : 'place-field__value place-field__value--empty'}>
           {value ?? 'Choose a place'}
         </span>
+        {value && <img className="place-field__trailing" src={searchIcon} alt="" width={20} height={20} />}
       </button>
       {message && (
         <p id={messageId} className={error ? 'place-field__error' : 'place-field__helper'}>

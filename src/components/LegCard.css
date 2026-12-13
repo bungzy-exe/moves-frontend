@@ -3,9 +3,9 @@
   align-items: center;
   gap: var(--moves-space-md);
   width: 100%;
-  padding: var(--moves-space-md) var(--moves-space-lg);
+  padding: var(--moves-space-md);
   border: 0;
-  border-radius: var(--moves-radius-md);
+  border-radius: var(--moves-space-lg);
   background: var(--moves-color-bg-surface);
   font-family: inherit;
   text-align: left;
@@ -37,14 +37,14 @@
 
 .leg-card__title {
   font-size: 16px;
-  font-weight: 500;
+  font-weight: 400;
   line-height: 24px;
   color: var(--moves-color-text-primary);
 }
 
 .leg-card__detail {
-  font-size: 13px;
-  line-height: 16px;
+  font-size: 14px;
+  line-height: 20px;
   color: var(--moves-color-text-secondary);
 }
 .leg-card--invalid {
@@ -57,8 +57,9 @@
 
 .leg-card__aside {
   flex: none;
-  font-size: 16px;
-  line-height: 24px;
+  font-size: 14px;
+  line-height: 20px;
+  font-weight: 500;
   color: var(--moves-color-text-primary);
   white-space: nowrap;
 }

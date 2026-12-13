@@ -65,3 +65,8 @@
 .place-field__error {
   color: var(--moves-color-status-error-fg);
 }
+
+.place-field__trailing {
+  flex: none;
+  margin-left: auto;
+}

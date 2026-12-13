@@ -1,10 +1,10 @@
 .answer-card {
   display: flex;
   flex-direction: column;
-  gap: var(--moves-space-lg);
-  padding: var(--moves-space-lg);
+  gap: var(--moves-space-md);
+  padding: var(--moves-space-lg) var(--moves-space-md);
   border: 1.5px solid var(--moves-color-border-focus);
-  border-radius: 20px;
+  border-radius: var(--moves-space-lg);
   background: var(--moves-color-bg-surface);
 }
 
@@ -19,29 +19,30 @@
   flex: none;
   align-items: center;
   justify-content: center;
-  width: 48px;
-  height: 48px;
+  width: 40px;
+  height: 40px;
   border-radius: var(--moves-radius-full);
   background: var(--moves-color-bg-canvas);
 }
 
 .answer-card__title {
   margin: 0;
-  font-size: 18px;
+  font-size: 17px;
   font-weight: 500;
   line-height: 24px;
+  letter-spacing: -0.085px;
   color: var(--moves-color-text-primary);
 }
 
 .answer-card__meta {
-  font-size: 15px;
-  line-height: 22px;
+  font-size: 14px;
+  line-height: 20px;
   color: var(--moves-color-text-secondary);
 }
 
 .answer-card__usually {
-  font-size: 15px;
-  line-height: 22px;
+  font-size: 14px;
+  line-height: 20px;
   color: var(--moves-color-text-primary);
 }
 
@@ -59,12 +60,12 @@
 .answer-card__skip {
   align-self: center;
   height: var(--moves-size-touch-min);
-  padding: 0 var(--moves-space-lg);
+  padding: 0 var(--moves-space-sm);
   border: 0;
   border-radius: var(--moves-radius-full);
   background: transparent;
   font-family: inherit;
-  font-size: 15px;
+  font-size: 14px;
   font-weight: 500;
   color: var(--moves-color-action-secondary-fg);
   cursor: pointer;

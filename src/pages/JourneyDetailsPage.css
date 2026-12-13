@@ -410,3 +410,110 @@ button.journey-details__source:focus-visible,
   color: var(--moves-color-text-secondary);
   overflow-wrap: anywhere;
 }
+
+.journey-details__content {
+  gap: var(--moves-space-lg);
+}
+
+.journey-details__title {
+  font-size: 20px;
+  line-height: 26px;
+}
+
+.journey-details__stats {
+  gap: 20px;
+}
+
+.journey-details__stats dd {
+  font-size: 14px;
+  line-height: 20px;
+}
+
+.journey-details__stats strong {
+  font-size: 24px;
+  line-height: 28px;
+  letter-spacing: -0.48px;
+}
+
+.journey-details__stats strong.journey-details__missing {
+  font-size: 16px;
+}
+
+.journey-details__note {
+  font-size: 14px;
+  line-height: 20px;
+}
+
+.journey-details__timeline {
+  gap: var(--moves-space-md);
+  padding: var(--moves-space-lg);
+  border-radius: var(--moves-space-lg);
+}
+
+.journey-details__time {
+  font-size: 14px;
+  font-weight: 500;
+  line-height: 20px;
+}
+
+.journey-details__span-text,
+.journey-details__bar-note {
+  font-size: 12px;
+  line-height: 16px;
+}
+
+.journey-details__legs {
+  gap: var(--moves-space-md);
+}
+
+.journey-details__leg {
+  grid-template-columns: 44px 4px 18px minmax(0, 1fr);
+  gap: 10px;
+}
+
+.journey-details__leg > img {
+  width: 18px;
+  height: 18px;
+}
+
+.journey-details__leg-title {
+  font-size: 14px;
+  line-height: 20px;
+}
+
+.journey-details__leg-source {
+  letter-spacing: 0.12px;
+}
+
+.journey-details__arrive {
+  grid-template-columns: 44px 1fr;
+  gap: 10px;
+}
+
+.journey-details__source {
+  gap: var(--moves-space-sm);
+  font-size: 13px;
+  line-height: 16px;
+  letter-spacing: 0.13px;
+}
+
+.journey-details__source > span:last-of-type {
+  flex: 1;
+}
+
+.journey-details__source::after {
+  content: '';
+  flex: none;
+  width: 6px;
+  height: 11px;
+  background: url('../assets/icon-chevron-right.svg') center / contain no-repeat;
+}
+
+.journey-details__actions {
+  gap: var(--moves-space-sm);
+}
+
+.journey-details__footnote {
+  font-size: 12px;
+  line-height: 16px;
+}

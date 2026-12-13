@@ -37,6 +37,7 @@ import UsualJourneyCard from '../components/UsualJourneyCard'
 import infoIcon from '../assets/icon-info.svg'
 import logoSymbol from '../assets/logo-symbol.svg'
 import plusIcon from '../assets/icon-plus.svg'
+import calendarIcon from '../assets/icon-calendar.svg'
 import { formatKm, journeyDistance } from '../data/distance'
 import { carGrams, EMISSION_SOURCE, formatKg, journeyGrams } from '../data/emissions'
 import type { Day } from '../data/modes'
@@ -418,15 +419,15 @@ export default function TodayPage() {
 
         {!unreachable && !loading && (
           <>
-        <MissingDaysBanner dates={missingDays} />
-
         {upcomingTotal > 0 && (
           <Link className="today__upcoming" to="/upcoming">
-            <img src={clockIcon} alt="" width={20} height={20} />
+            <img src={calendarIcon} alt="" width={20} height={20} />
             <span>Upcoming journeys · {upcomingTotal} scheduled</span>
             <img src={chevronRight} alt="" width={6} height={11} />
           </Link>
         )}
+
+        <MissingDaysBanner dates={missingDays} />
 
         {dayFailed && (
           <Banner title="Couldn’t save your day" body="Check your connection and try again." />
@@ -522,7 +523,7 @@ export default function TodayPage() {
                 Later today · {laterToday.length + plannedLater.length}
               </h2>
               <span className="today__now">
-                <img src={clockIcon} alt="" width={16} height={16} />
+                <img src={clockIcon} alt="" width={14} height={14} />
                 Now {nowTime}
               </span>
             </div>
@@ -563,17 +564,19 @@ export default function TodayPage() {
 
         {travelled.length > 0 ? (
           <section className="today__section" aria-labelledby="recorded-today">
-            <div className="today__section-head">
-              <h2 className="today__section-label" id="recorded-today">
-                Recorded · {travelled.length}
-                {recordedKm > 0 && ` · ${formatKm(recordedKm)}`}
-              </h2>
-              {countedKm > 0 && (
-                <span className="today__co2">
-                  {notIncluded > 0 ? 'at least' : 'about'} {formatKg(countedGrams)} CO₂e
-                </span>
-              )}
-            </div>
+            <div className="today__total">
+              <div className="today__section-head">
+                <h2 className="today__section-label" id="recorded-today">
+                  Recorded · {travelled.length}
+                  {recordedKm > 0 && ` · ${formatKm(recordedKm)}`}
+                </h2>
+                {countedKm > 0 && (
+                  <span className="today__co2">
+                    {notIncluded > 0 ? 'at least' : 'about'} {formatKg(countedGrams)} CO₂e
+                  </span>
+                )}
+              
+             </div> 
             {countedKm > 0 && carGrams(countedKm) >= MIN_CAR_REFERENCE_GRAMS && (
               <EmissionsCard
                 percentLower={percentLower}
@@ -581,6 +584,7 @@ export default function TodayPage() {
                 onInfo={() => setShowCarSheet(true)}
               />
             )}
+            </div>
             <ul className="today__recorded">
               {travelled.map((journey) => (
                 <li key={journey._id}>
@@ -588,17 +592,21 @@ export default function TodayPage() {
                 </li>
               ))}
             </ul>
+            
             <Link className="today__source" to="/emissions">
               <span
                 className="today__source-icon"
                 aria-hidden="true"
                 style={{ maskImage: `url("${infoIcon}")`, WebkitMaskImage: `url("${infoIcon}")` }}
               />
+              <span className="today__source-text">
               {notIncluded > 0
                 ? `${notIncluded === 1 ? '1 journey' : `${notIncluded} journeys`} without a distance ${
                     notIncluded === 1 ? 'isn’t' : 'aren’t'
                   } included · How we calculate emissions`
                 : `Estimated · ${EMISSION_SOURCE} · How we calculate emissions`}
+              </span>
+              <img src={chevronRight} alt="" width={6} height={11} />
             </Link>
           </section>
         ) : null}
