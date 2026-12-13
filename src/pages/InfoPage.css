@@ -163,3 +163,41 @@
   font-size: 14px;
   line-height: 20px;
 }
+
+
+.info-page__content--emissions {
+  gap: 20px;
+}
+
+.info-page__content--emissions .info-page__lead,
+.info-page__content--emissions .info-page__table div {
+  font-size: 16px;
+  line-height: 24px;
+}
+
+.info-page__content--emissions .info-page__section {
+  gap: 0;
+}
+
+.info-page__content--emissions .info-page__label {
+  font-size: 11px;
+  line-height: 14px;
+  letter-spacing: 0.88px;
+}
+
+.info-page__content--emissions .info-page__source,
+.info-page__content--emissions .info-page__small {
+  font-size: 12px;
+  line-height: 16px;
+}
+
+.info-page__content--emissions .info-page__subtitle {
+  margin-top: 10px;
+  font-size: 13px;
+  line-height: 16px;
+}
+
+.info-page__content--emissions .info-page__body {
+  font-size: 14px;
+  line-height: 20px;
+}
