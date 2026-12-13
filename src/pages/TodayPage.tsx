@@ -97,11 +97,13 @@ export default function TodayPage() {
       toast?: string
       restoreId?: string
       deleteId?: string
+      unconfirmId?: string
       link?: string
     } | null
     if (!state?.toast) return null
     if (state.deleteId) return { message: state.toast, undo: { kind: 'delete', id: state.deleteId } }
     if (state.restoreId) return { message: state.toast, undo: { kind: 'restore', id: state.restoreId } }
+    if (state.unconfirmId) return { message: state.toast, undo: { kind: 'unconfirm', id: state.unconfirmId } }
     return { message: state.toast, link: state.link }
   })
 
@@ -187,18 +189,25 @@ export default function TodayPage() {
     .filter((journey) => !answeredIds.has(journey._id))
     .sort(byStartTime)
 
+  const answerLeadMinutes = 60
+  const soon = new Date(now.getTime() + answerLeadMinutes * 60_000)
+  const dueTime =
+    toDateKey(soon) === toDateKey(now)
+      ? `${twoDigits(soon.getHours())}:${twoDigits(soon.getMinutes())}`
+      : '23:59'
+
   const needsAnswer = todaysUsual.filter(
-    (journey) => journey.startTime !== null && journey.startTime <= nowTime,
+    (journey) => journey.startTime !== null && journey.startTime <= dueTime,
   )
   const laterToday = todaysUsual.filter(
-    (journey) => journey.startTime === null || journey.startTime > nowTime,
+    (journey) => journey.startTime === null || journey.startTime > dueTime,
   )
 
   const plannedNeeds = plannedToday.filter(
-    (journey) => journey.startTime !== null && journey.startTime <= nowTime,
+    (journey) => journey.startTime !== null && journey.startTime <= dueTime,
   )
   const plannedLater = plannedToday.filter(
-    (journey) => journey.startTime === null || journey.startTime > nowTime,
+    (journey) => journey.startTime === null || journey.startTime > dueTime,
   )
 
   const travelled = recorded.filter((journey) => journey.source !== 'skipped')

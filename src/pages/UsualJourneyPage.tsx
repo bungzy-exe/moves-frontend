@@ -171,12 +171,12 @@ function UsualJourneyView({ id, date }: { id: string; date: string | null }) {
   const distance = journey.legs.reduce((sum, leg) => sum + (leg.distanceKm ?? 0), 0)
   const duration = journey.legs.reduce((sum, leg) => sum + (leg.durationMin ?? 0), 0)
   const grams = journeyGrams(journey.legs)
-  const answerable = view === 'open' || view === 'soon'
+  const answerable = view === 'open' || view === 'soon' || view === 'later'
   const summary = [
     knownDistance && distance > 0 ? formatKm(distance) : null,
     knownDuration && duration > 0 ? `${duration} min` : null,
     answerable && grams !== null && grams > 0 ? `${formatKg(grams)} CO₂e` : null,
-    view === 'open' ? 'not included until you answer' : null,
+    view === 'open' || view === 'later' ? 'not included until you answer' : null,
     view === 'soon' ? 'included after you answer' : null,
   ]
     .filter(Boolean)
@@ -187,11 +187,6 @@ function UsualJourneyView({ id, date }: { id: string; date: string | null }) {
   if (view === 'next' && date) {
     const weekday = parseDateKey(date).toLocaleDateString('en-GB', { weekday: 'long' })
     footer = `You can answer this on ${weekday}.`
-  }
-  if (view === 'later') {
-    footer = journey.startTime
-      ? `Moves asks how it went from ${journey.startTime}.`
-      : 'Moves asks how it went later today.'
   }
   if (view === 'general') {
     footer = journey.startTime
@@ -267,7 +262,7 @@ function UsualJourneyView({ id, date }: { id: string; date: string | null }) {
           />
         )}
 
-        {view === 'open' && (
+        {answerable && (
           <div className="usual-view__actions">
             <div className="usual-view__choices">
               <Button disabled={saving !== null} onClick={() => handleAnswer('usual')}>
