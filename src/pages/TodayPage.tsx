@@ -402,12 +402,12 @@ export default function TodayPage() {
               body="Check your connection and try again. Nothing you saved is lost."
             />
             <div>
-              <Button variant="secondary" size="small" onClick={retry}>
+              <Button variant="secondary" onClick={retry}>
                 Try again
               </Button>
             </div>
             <p className="today__note">
-              Add journey stays open, but saving needs the journal to be reachable again.
+              Add journey stays available; a new journey is saved once the journal is reachable again.
             </p>
           </div>
         )}
@@ -552,8 +552,8 @@ export default function TodayPage() {
         {!firstUse && showNotRecorded && laterToday.length > 0 && journeys !== null && (
           <section className="today__waiting" aria-label="Nothing recorded yet">
             <p className="today__note">
-              Nothing recorded yet today. A usual journey asks how it went once its usual arrival
-              time has passed.
+              Nothing recorded yet today. A usual journey asks how it went from one hour before it
+              starts.
             </p>
             <button
               type="button"
