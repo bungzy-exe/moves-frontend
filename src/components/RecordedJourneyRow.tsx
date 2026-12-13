@@ -50,7 +50,7 @@ export default function RecordedJourneyRow({ journey, modes, href, linkState }: 
               <img key={index} src={mode.icon} alt="" width={16} height={16} />
             ))}
           </span>
-          {details.join(' · ')}
+          <span className="recorded-row__facts">{details.join(' · ')}</span>
         </p>
       </div>
       {grams !== undefined && (

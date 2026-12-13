@@ -27,7 +27,7 @@ import Toast from '../components/Toast'
 import { clearDraft, readDraft, saveDraft } from '../data/draft'
 import PlacePicker, { type PickedPlace } from '../components/PlacePicker'
 import TimeField from '../components/TimeField'
-import { formatKg, journeyGrams, legGrams } from '../data/emissions'
+import { formatKg, journeyGrams, legGrams, PROVISIONAL_MODES } from '../data/emissions'
 import { DAYS, modeInfo, type Day } from '../data/modes'
 import { isPastDateKey } from '../data/days'
 import type { Point } from '../api/routing'
@@ -685,6 +685,8 @@ export default function NewJourneyPage() {
                           ? `Transport ${index + 1} should end at ${toName}`
                           : [
                               leg.durationMin !== null ? `${leg.durationMin} min` : null,
+                              leg.distanceKm !== null && leg.estimated ? 'distance estimated' : null,
+                              PROVISIONAL_MODES.includes(leg.mode) ? 'provisional tram factor' : null,
                               leg.fromUsual ? 'from your usual journey' : null,
                             ]
                               .filter(Boolean)

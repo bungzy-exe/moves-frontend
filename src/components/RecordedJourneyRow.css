@@ -92,3 +92,8 @@
   font-weight: 400;
   color: var(--moves-color-text-secondary);
 }
+
+.recorded-row__facts {
+  flex: 1;
+  min-width: 0;
+}
