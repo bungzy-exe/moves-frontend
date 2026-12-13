@@ -283,7 +283,7 @@ function PastDay({ date }: { date: string }) {
             onClick={() => setChoosingDate(true)}
           >
             {formatDayTitle(date)}
-            <img src={chevronDown} alt="" width={20} height={20} />
+            <img src={chevronDown} alt="" width={16} height={16} />
           </button>
         </h1>
       </header>
@@ -412,7 +412,7 @@ function PastDay({ date }: { date: string }) {
 
         {loaded && (
           <div className={canSayNoTravel ? 'past-day__actions past-day__actions--row' : 'past-day__actions'}>
-            <Button variant="neutral" icon={plusWhiteIcon} href={`/journeys/new?date=${date}`}>
+            <Button variant="neutral" size="small" icon={plusWhiteIcon} href={`/journeys/new?date=${date}`}>
               {caughtUp ? 'Add another journey' : 'Add journey'}
             </Button>
             {canSayNoTravel && (

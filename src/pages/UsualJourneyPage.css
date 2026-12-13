@@ -70,3 +70,30 @@
   line-height: 22px;
   color: var(--moves-color-text-secondary);
 }
+
+.usual-view__sub,
+.usual-view__summary,
+.usual-view__footer {
+  font-size: 14px;
+  line-height: 20px;
+}
+
+.usual-view__card {
+  gap: var(--moves-space-md);
+  padding: var(--moves-space-lg);
+  border-radius: var(--moves-space-lg);
+}
+
+.usual-view__label {
+  font-size: 11px;
+  line-height: 14px;
+  letter-spacing: 0.88px;
+}
+
+.usual-view__choices {
+  gap: var(--moves-space-sm);
+}
+
+.usual-view__skip {
+  font-size: 14px;
+}
