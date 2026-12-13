@@ -27,3 +27,8 @@ h2,
 p {
   margin: 0;
 }
+
+/* Installed on a phone: keep the header clear of the status bar. */
+.standalone body {
+  padding-top: calc(env(safe-area-inset-top) + 24px);
+}
