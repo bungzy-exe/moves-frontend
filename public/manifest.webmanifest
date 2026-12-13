@@ -1,0 +1,9 @@
+{
+  "name": "Moves",
+  "short_name": "Moves",
+  "start_url": "/today",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#ffffff",
+  "theme_color": "#ffffff"
+}

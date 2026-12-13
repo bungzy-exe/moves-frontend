@@ -29,6 +29,16 @@ p {
 }
 
 /* Installed on a phone: keep the header clear of the status bar. */
+.standalone {
+  --moves-app-top: calc(env(safe-area-inset-top) + 20px);
+}
+
 .standalone body {
-  padding-top: calc(env(safe-area-inset-top) + 24px);
+  padding-top: var(--moves-app-top);
+}
+
+/* Screens are one viewport high, so take the added space off to avoid scrolling. */
+.standalone #root,
+.standalone #root > div:first-child > *:not(dialog) {
+  min-height: calc(100dvh - var(--moves-app-top));
 }
