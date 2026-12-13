@@ -1,4 +1,5 @@
 import type { Day, Mode } from '../data/modes'
+import { apiFetch } from './session'
 
 export type NewLeg = {
   mode: Mode
@@ -24,7 +25,7 @@ export type SaveResult = 'ok' | 'invalid' | 'logged-out' | 'unreachable'
 
 export async function saveUsualJourney(journey: NewUsualJourney): Promise<SaveResult> {
   try {
-    const response = await fetch('/api/usual-journeys', {
+    const response = await apiFetch('/api/usual-journeys', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       credentials: 'same-origin',
@@ -56,7 +57,7 @@ export type ListResult = { status: 'ok'; usualJourneys: UsualJourney[] } | { sta
 
 export async function listUsualJourneys(): Promise<ListResult> {
   try {
-    const response = await fetch('/api/usual-journeys', { credentials: 'same-origin' })
+    const response = await apiFetch('/api/usual-journeys', { credentials: 'same-origin' })
     if (response.status === 401) return { status: 'logged-out' }
     if (!response.ok) return { status: 'unreachable' }
     const data = (await response.json()) as { usualJourneys: UsualJourney[] }

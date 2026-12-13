@@ -1,4 +1,5 @@
 import { REASONS } from '../data/reasons'
+import { apiFetch } from './session'
 
 export const NOTE_REASONS = REASONS
 
@@ -23,7 +24,7 @@ type Result<T> = { status: 'ok'; value: T } | { status: 'logged-out' | 'unreacha
 
 async function request<T>(path: string, method: string, body?: unknown): Promise<Result<T>> {
   try {
-    const response = await fetch(path, {
+    const response = await apiFetch(path, {
       method,
       headers: body ? { 'Content-Type': 'application/json' } : undefined,
       credentials: 'same-origin',

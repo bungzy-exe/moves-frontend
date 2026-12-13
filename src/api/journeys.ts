@@ -1,5 +1,6 @@
 import type { Day } from '../data/modes'
 import type { NewLeg, SavedLeg } from './usualJourneys'
+import { apiFetch } from './session'
 
 export type JourneyPlace =
   | { placeId: string }
@@ -68,7 +69,7 @@ async function sendJourney(
   body?: unknown,
 ): Promise<SaveJourneyResult> {
   try {
-    const response = await fetch(path, {
+    const response = await apiFetch(path, {
       method,
       headers: body ? { 'Content-Type': 'application/json' } : undefined,
       credentials: 'same-origin',
@@ -104,7 +105,7 @@ export function restoreJourney(id: string) {
 
 export async function getJourney(id: string): Promise<SaveJourneyResult> {
   try {
-    const response = await fetch(`/api/journeys/${encodeURIComponent(id)}`, {
+    const response = await apiFetch(`/api/journeys/${encodeURIComponent(id)}`, {
       credentials: 'same-origin',
     })
     if (response.status === 401) return { status: 'logged-out' }
@@ -119,7 +120,7 @@ export async function getJourney(id: string): Promise<SaveJourneyResult> {
 
 export async function deleteJourney(id: string): Promise<DeleteJourneyResult> {
   try {
-    const response = await fetch(`/api/journeys/${encodeURIComponent(id)}`, {
+    const response = await apiFetch(`/api/journeys/${encodeURIComponent(id)}`, {
       method: 'DELETE',
       credentials: 'same-origin',
     })
@@ -134,7 +135,7 @@ export async function deleteJourney(id: string): Promise<DeleteJourneyResult> {
 
 export async function listJourneys(date: string): Promise<ListJourneysResult> {
   try {
-    const response = await fetch(`/api/journeys?date=${encodeURIComponent(date)}`, {
+    const response = await apiFetch(`/api/journeys?date=${encodeURIComponent(date)}`, {
       credentials: 'same-origin',
     })
     if (response.status === 401) return { status: 'logged-out' }
@@ -150,7 +151,7 @@ export type NoTravelResult = 'ok' | 'has-journeys' | 'logged-out' | 'unreachable
 
 export async function setNoTravel(date: string, noTravel: boolean): Promise<NoTravelResult> {
   try {
-    const response = await fetch(`/api/days/${encodeURIComponent(date)}/no-travel`, {
+    const response = await apiFetch(`/api/days/${encodeURIComponent(date)}/no-travel`, {
       method: noTravel ? 'POST' : 'DELETE',
       credentials: 'same-origin',
     })
@@ -172,7 +173,7 @@ export type MissingDaysResult =
 export async function listMissingDays(today: string): Promise<MissingDaysResult> {
   try {
     const offset = new Date().getTimezoneOffset()
-    const response = await fetch(
+    const response = await apiFetch(
       `/api/days/missing?today=${encodeURIComponent(today)}&offset=${offset}`,
       { credentials: 'same-origin' },
     )
@@ -192,7 +193,7 @@ export type RangeResult =
 
 export async function listJourneyRange(from: string, to: string): Promise<RangeResult> {
   try {
-    const response = await fetch(
+    const response = await apiFetch(
       `/api/journeys/range?from=${encodeURIComponent(from)}&to=${encodeURIComponent(to)}`,
       { credentials: 'same-origin' },
     )
@@ -211,7 +212,7 @@ export async function setLegDistance(
   distanceKm: number,
 ): Promise<SaveJourneyResult> {
   try {
-    const response = await fetch(`/api/journeys/${journeyId}/legs/${legId}`, {
+    const response = await apiFetch(`/api/journeys/${journeyId}/legs/${legId}`, {
       method: 'PATCH',
       headers: { 'Content-Type': 'application/json' },
       credentials: 'same-origin',
@@ -242,7 +243,7 @@ export type ListPlannedResult =
 
 export async function listPlanned(): Promise<ListPlannedResult> {
   try {
-    const response = await fetch('/api/journeys/upcoming', { credentials: 'same-origin' })
+    const response = await apiFetch('/api/journeys/upcoming', { credentials: 'same-origin' })
     if (response.status === 401) return { status: 'logged-out' }
     if (!response.ok) return { status: 'unreachable' }
     const data = (await response.json()) as { planned: Journey[] }
