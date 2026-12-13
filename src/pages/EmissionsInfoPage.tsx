@@ -2,13 +2,15 @@ import { Link, useNavigate } from 'react-router'
 import chevronLeft from '../assets/icon-chevron-left.svg'
 import chevronRight from '../assets/icon-chevron-right.svg'
 import TabBar from '../components/TabBar'
-import { GRAMS_PER_KM } from '../data/emissions'
+import { ELECTRIC_CAR_GRAMS_PER_KM, GRAMS_PER_KM } from '../data/emissions'
 import { formatNumber } from '../data/legs'
 import { ZERO_TEXT } from '../data/methods'
 import './InfoPage.css'
 
 const FACTORS = [
   { label: 'Combustion engine car, one person', value: GRAMS_PER_KM.car },
+  { label: 'Electric car, one person', value: ELECTRIC_CAR_GRAMS_PER_KM },
+  { label: 'Car lift', value: '÷ people in the car' },
   { label: 'Train', value: GRAMS_PER_KM.train },
   { label: 'Bus', value: GRAMS_PER_KM.bus },
   { label: 'Tram (provisional)', value: GRAMS_PER_KM.tram },
@@ -32,7 +34,7 @@ export default function EmissionsInfoPage() {
         <h1 className="info-page__heading">How we calculate emissions</h1>
       </header>
 
-      <main className="info-page__content">
+      <main className="info-page__content info-page__content--emissions">
         <p className="info-page__lead">
           CO₂e (carbon dioxide equivalent) puts all greenhouse gases from travel into one number: the
           amount of CO₂ with the same warming effect. Every number in Moves is an estimate: distance
@@ -52,13 +54,14 @@ export default function EmissionsInfoPage() {
             {FACTORS.map((factor) => (
               <div key={factor.label}>
                 <dt>{factor.label}</dt>
-                <dd>{formatNumber(factor.value)}</dd>
+                <dd>{typeof factor.value === 'number' ? formatNumber(factor.value) : factor.value}</dd>
               </div>
             ))}
           </dl>
           <p className="info-page__small">
-            Car: per vehicle-km, with one person in the car. Train and bus: per passenger-km. The tram
-            value is a project estimate from German and UK figures, not an Austrian value. {ZERO_TEXT}
+            Car: per vehicle-km, shared by the people in the car. Electric car: Austrian electricity
+            mix incl. imports, plus making the car. Train and bus: per passenger-km. The tram value is a
+            project estimate from German and UK figures, not an Austrian value. {ZERO_TEXT}
           </p>
         </section>
 

@@ -92,7 +92,7 @@ export default function DaysToRecordPage() {
         <h1 className="days-to-record__heading">Days to record</h1>
       </header>
 
-      <main className="days-to-record__content">
+      <main className="days-to-record__content days-to-record__content--days">
         {unreachable && (
           <Banner title="Couldn’t load your days" body="Check your connection and try again." />
         )}
@@ -105,8 +105,8 @@ export default function DaysToRecordPage() {
             <ul className="days-to-record__list">
               {days.map((day) => (
                 <li key={day.date}>
-                  <Link className="days-to-record__day" to={`/days/${day.date}`}>
-                    <img src={clockIcon} alt="" width={24} height={24} />
+                  <Link className="days-to-record__day days-to-record__day--later" to={`/days/${day.date}`}>
+                    <img src={clockIcon} alt="" width={20} height={20} />
                     <span className="days-to-record__text">
                       <span className="days-to-record__date">{formatDayTitle(day.date)}</span>
                       <span className="days-to-record__detail">{dayDetail(day)}</span>

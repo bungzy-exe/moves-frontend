@@ -179,3 +179,60 @@
   color: var(--moves-color-action-disabled-fg);
   cursor: default;
 }
+
+.past-day__date {
+  gap: 2px;
+}
+
+.past-day__heading {
+  font-size: 17px;
+  line-height: 24px;
+  letter-spacing: -0.085px;
+}
+
+.past-day__content {
+  gap: var(--moves-space-md);
+}
+
+.past-day__intro {
+  font-size: 14px;
+  line-height: 20px;
+}
+
+.past-day__label {
+  font-size: 11px;
+  line-height: 14px;
+  letter-spacing: 0.88px;
+}
+
+.past-day__caught-up {
+  gap: 6px;
+  padding-top: var(--moves-space-sm);
+}
+
+.past-day__title {
+  font-size: 22px;
+  line-height: 28px;
+  letter-spacing: 0;
+}
+
+.past-day__summary {
+  grid-template-columns: 20px minmax(0, 1fr) 18px;
+  min-height: 48px;
+  padding: var(--moves-space-md);
+  font-size: 14px;
+  line-height: 20px;
+}
+
+.past-day__summary-icon {
+  width: 20px;
+  height: 20px;
+}
+
+.past-day__summary > img {
+  justify-self: center;
+}
+
+.past-day__no-travel {
+  font-size: 14px;
+}

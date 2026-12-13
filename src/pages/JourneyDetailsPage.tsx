@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { useLocation, useNavigate, useParams } from 'react-router'
-import { deleteJourney, getJourney, setLegDistance, type Journey } from '../api/journeys'
+import { deleteJourney, confirmJourney, getJourney, setLegDistance, type Journey } from '../api/journeys'
 import chevronLeft from '../assets/icon-chevron-left.svg'
 import infoIcon from '../assets/icon-info.svg'
 import trashIcon from '../assets/icon-trash.svg'
@@ -101,6 +101,8 @@ export default function JourneyDetailsPage() {
   const [failed, setFailed] = useState(false)
   const [confirmingDelete, setConfirmingDelete] = useState(false)
   const [deleteFailed, setDeleteFailed] = useState(false)
+  const [confirming, setConfirming] = useState(false)
+  const [confirmFailed, setConfirmFailed] = useState(false)
   const [showCalculation, setShowCalculation] = useState(false)
   const [toast, setToast] = useState<string | null>(
     () => (location.state as { toast?: string } | null)?.toast ?? null,
@@ -164,6 +166,23 @@ export default function JourneyDetailsPage() {
       return
     }
     setDeleteFailed(true)
+  }
+
+  async function handleConfirm() {
+    if (!id) return
+    setConfirming(true)
+    setConfirmFailed(false)
+    const result = await confirmJourney(id)
+    setConfirming(false)
+    if (result.status === 'ok') {
+      navigate('/today', { replace: true, state: { toast: 'Journey recorded', unconfirmId: id } })
+      return
+    }
+    if (result.status === 'logged-out') {
+      navigate('/login', { replace: true })
+      return
+    }
+    setConfirmFailed(true)
   }
 
   const bar = (
@@ -303,6 +322,13 @@ export default function JourneyDetailsPage() {
             />
             <span>Estimated · {EMISSION_SOURCE} · How we calculate emissions</span>
           </button>
+
+          {confirmFailed && (
+            <Banner title="Couldn’t save this journey" body="Check your connection and try again." />
+          )}
+          <Button disabled={confirming} onClick={handleConfirm}>
+            {confirming ? 'Saving…' : 'As planned'}
+          </Button>
 
           <div className="journey-details__actions">
             <Button variant="secondary" href={`/journeys/${journey._id}/edit`}>

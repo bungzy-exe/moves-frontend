@@ -26,7 +26,7 @@ export default function PlannedAnswerCard({
     <article className="answer-card" aria-labelledby={titleId}>
       <Link className="answer-card__head answer-card__head--link" to={`/journeys/${journey._id}`}>
         <span className="answer-card__icon">
-          <img src={icon} alt="" width={24} height={24} />
+          <img src={icon} alt="" width={20} height={20} />
         </span>
         <div>
           <h3 className="answer-card__title" id={titleId}>

@@ -26,7 +26,7 @@ export default function UsualJourneyCard({ journey, href }: UsualJourneyCardProp
 
   const content = (
     <>
-      <img src={clockIcon} alt="" width={24} height={24} />
+      <img src={clockIcon} alt="" width={20} height={20} />
       <div className="usual-card__text">
         <p className="usual-card__title">
           {journey.fromPlaceId.name} → {journey.toPlaceId.name}

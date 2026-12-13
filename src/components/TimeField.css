@@ -53,4 +53,12 @@
 
 input.time-field__select {
   padding-right: var(--moves-space-md);
+  background: var(--moves-color-bg-canvas) url('../assets/icon-chevron-down.svg') no-repeat
+    right var(--moves-space-lg) center / 12px 7px;
+}
+
+input.time-field__select::-webkit-calendar-picker-indicator {
+  width: 24px;
+  margin: 0;
+  opacity: 0;
 }

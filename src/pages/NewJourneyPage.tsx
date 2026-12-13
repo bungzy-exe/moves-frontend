@@ -83,6 +83,12 @@ function placeHelper(picked: PickedPlace | null, savedAnyway = false) {
     : 'Used for this journey only. Not in My places.'
 }
 
+function isLaterThanNow(date: string, startTime: string) {
+  const now = new Date()
+  const today = toDateKey(now)
+  return date > today || (date === today && startTime > now.toTimeString().slice(0, 5))
+}
+
 export default function NewJourneyPage() {
   const navigate = useNavigate()
   const location = useLocation()
@@ -140,6 +146,7 @@ export default function NewJourneyPage() {
     days: triedSave && repeat && repeatDays.length === 0 ? 'Choose at least one day.' : undefined,
   }
   const canRepeat = !isEdit && !isChange
+  const isLater = isLaterThanNow(date, startTime ?? '')
 
   function toggleDay(day: Day) {
     setRepeatDays((current) =>
@@ -222,7 +229,7 @@ export default function NewJourneyPage() {
 
     if (result.status === 'ok') {
       clearDraft()
-      let toast = date > toDateKey(new Date()) ? 'Plan saved' : 'Journey added'
+      let toast = result.journey.planned ? 'Plan saved' : 'Journey added'
       if (isChange) toast = 'Saved. Your usual journey stays the same.'
       if (editId) {
         navigate(`/journeys/${editId}`, { replace: true, state: { toast: 'Changes saved' } })
@@ -738,7 +745,7 @@ export default function NewJourneyPage() {
 
       <footer className="new-journey__footer">
         <Button disabled={saving} onClick={handleSave}>
-          {saving ? 'Saving…' : 'Save journey'}
+          {saving ? 'Saving…' : !isEdit && !(canRepeat && repeat) && isLater ? 'Plan journey' : 'Save journey'}
         </Button>
       </footer>
 

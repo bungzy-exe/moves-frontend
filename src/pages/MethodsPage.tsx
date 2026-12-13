@@ -22,12 +22,12 @@ export default function MethodsPage() {
         <h1 className="info-page__heading">Methods and sources</h1>
       </header>
 
-      <main className="info-page__content">
+      <main className="info-page__content info-page__content--methods">
         <section className="info-page__section">
           <h2 className="info-page__title">CO₂e factors</h2>
           <p className="info-page__body">
             Per passenger-km for Austria, Umweltbundesamt (UBA), data year 2024. Car: per vehicle-km,
-            with one person in it. Averages: your car, how full the train was and your exact route
+            shared by the people in it. Averages: your car, how full the train was and your exact route
             can differ.
           </p>
         </section>

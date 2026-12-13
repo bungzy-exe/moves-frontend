@@ -48,10 +48,10 @@
 
 .today__section-label {
   margin: 0;
-  font-size: 12px;
+  font-size: 11px;
   font-weight: 500;
-  line-height: 16px;
-  letter-spacing: 0.8px;
+  line-height: 14px;
+  letter-spacing: 0.88px;
   text-transform: uppercase;
   color: var(--moves-color-text-secondary);
 }
@@ -59,9 +59,11 @@
 .today__now {
   display: flex;
   align-items: center;
-  gap: 6px;
-  font-size: 14px;
-  line-height: 20px;
+  gap: var(--moves-space-xs);
+  font-size: 13px;
+  font-weight: 500;
+  letter-spacing: 0.13px;
+  line-height: 16px;
   color: var(--moves-color-text-secondary);
 }
 
@@ -75,6 +77,9 @@
   margin: 0;
   padding: 0;
   list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: var(--moves-space-sm);
 }
 
 .today__answer {
@@ -90,28 +95,35 @@
 }
 
 .today__co2 {
-  font-size: 17px;
+  font-size: 15px;
   font-weight: 500;
-  line-height: 24px;
+  line-height: 20px;
   color: var(--moves-color-text-primary);
   white-space: nowrap;
+}
+
+.today__total {
+  display: flex;
+  flex-direction: column;
+  gap: var(--moves-space-xs);
 }
 
 .today__source {
   display: flex;
   align-items: center;
-  gap: var(--moves-space-md);
+  gap: var(--moves-space-sm);
   padding: var(--moves-space-md) 0;
-  font-size: 15px;
+  font-size: 13px;
   font-weight: 500;
-  line-height: 20px;
+  line-height: 16px;
+  letter-spacing: 0.13px;
   color: var(--moves-color-action-secondary-fg);
 }
 
 .today__source-icon {
   flex: none;
-  width: 20px;
-  height: 20px;
+  width: 18px;
+  height: 18px;
   background-color: currentColor;
   mask-position: center;
   mask-repeat: no-repeat;
@@ -129,8 +141,8 @@
 
 .today__note {
   margin: 0;
-  font-size: 15px;
-  line-height: 22px;
+  font-size: 14px;
+  line-height: 20px;
   color: var(--moves-color-text-secondary);
 }
 
@@ -247,17 +259,23 @@ a.today__source:focus-visible {
 
 .today__upcoming {
   display: grid;
-  grid-template-columns: 20px minmax(0, 1fr) 6px;
+  grid-template-columns: 20px minmax(0, 1fr) 18px;
   align-items: center;
   gap: var(--moves-space-md);
-  padding: var(--moves-space-md) var(--moves-space-lg);
+  min-height: var(--moves-size-control-md);
+  padding: var(--moves-space-md);
   border-radius: var(--moves-radius-md);
-  background: var(--moves-color-bg-surface);
+  background: var(--moves-color-action-secondary-bg-hover);
   color: var(--moves-color-text-primary);
   font-size: 14px;
   line-height: 20px;
   text-decoration: none;
 }
+
+.today__upcoming img:last-child {
+  justify-self: center;
+}
+
 
 .today__upcoming:focus-visible {
   outline: 2px solid var(--moves-color-border-focus);
@@ -299,4 +317,101 @@ a.today__source:focus-visible {
   font-size: 13px;
   line-height: 16px;
   color: var(--moves-color-text-secondary);
+}
+
+.today__source-text {
+  flex: 1;
+}
+
+
+/* First use */
+.today__first-use {
+  margin-top: var(--moves-space-sm);
+  gap: var(--moves-space-lg);
+  padding: var(--moves-space-lg);
+  border-radius: 16px;
+}
+
+.today__first-use > img {
+  width: 48px;
+  height: 48px;
+}
+
+.today__first-title {
+  font-size: 20px;
+  line-height: 26px;
+  letter-spacing: -0.2px;
+}
+
+.today__first-body {
+  font-size: 14px;
+  line-height: 20px;
+}
+
+.today__first-actions {
+  gap: var(--moves-space-sm);
+}
+
+.today__first-actions .button {
+  width: auto;
+}
+
+.today__first-use + .today__note {
+  margin-top: var(--moves-space-sm);
+}
+
+/* Nothing recorded yet */
+.today__waiting {
+  gap: 0;
+}
+
+.today__waiting .today__note {
+  margin-bottom: 20px;
+}
+
+.today__skip {
+  font-size: 14px;
+  line-height: 20px;
+}
+
+.today__skip-note {
+  font-size: 12px;
+  line-height: 16px;
+  letter-spacing: 0.12px;
+}
+
+/* Offline */
+.today__offline .button {
+  width: auto;
+}
+
+/* Loading */
+.today__skeleton {
+  padding: var(--moves-space-lg);
+  border-radius: 16px;
+}
+
+.today__bone--short {
+  width: 43%;
+  height: 12px;
+}
+
+.today__bone--title {
+  width: 67%;
+  height: 18px;
+}
+
+.today__bone--line {
+  width: 92%;
+  height: 6px;
+}
+
+.today__bone--mid {
+  width: 55%;
+  height: 12px;
+}
+
+.today__bone--button {
+  width: 92%;
+  height: 44px;
 }

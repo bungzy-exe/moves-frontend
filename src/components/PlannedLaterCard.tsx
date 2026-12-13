@@ -10,7 +10,7 @@ export default function PlannedLaterCard({ journey }: { journey: Journey }) {
 
   return (
     <Link className="usual-card usual-card--link" to={`/journeys/${journey._id}`}>
-      <img src={clockIcon} alt="" width={24} height={24} />
+      <img src={clockIcon} alt="" width={20} height={20} />
       <div className="usual-card__text">
         <p className="usual-card__title">
           {journey.fromName} → {journey.toName}

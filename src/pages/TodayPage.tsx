@@ -37,6 +37,7 @@ import UsualJourneyCard from '../components/UsualJourneyCard'
 import infoIcon from '../assets/icon-info.svg'
 import logoSymbol from '../assets/logo-symbol.svg'
 import plusIcon from '../assets/icon-plus.svg'
+import calendarIcon from '../assets/icon-calendar.svg'
 import { formatKm, journeyDistance } from '../data/distance'
 import { carGrams, EMISSION_SOURCE, formatKg, journeyGrams } from '../data/emissions'
 import type { Day } from '../data/modes'
@@ -96,11 +97,13 @@ export default function TodayPage() {
       toast?: string
       restoreId?: string
       deleteId?: string
+      unconfirmId?: string
       link?: string
     } | null
     if (!state?.toast) return null
     if (state.deleteId) return { message: state.toast, undo: { kind: 'delete', id: state.deleteId } }
     if (state.restoreId) return { message: state.toast, undo: { kind: 'restore', id: state.restoreId } }
+    if (state.unconfirmId) return { message: state.toast, undo: { kind: 'unconfirm', id: state.unconfirmId } }
     return { message: state.toast, link: state.link }
   })
 
@@ -186,18 +189,25 @@ export default function TodayPage() {
     .filter((journey) => !answeredIds.has(journey._id))
     .sort(byStartTime)
 
+  const answerLeadMinutes = 60
+  const soon = new Date(now.getTime() + answerLeadMinutes * 60_000)
+  const dueTime =
+    toDateKey(soon) === toDateKey(now)
+      ? `${twoDigits(soon.getHours())}:${twoDigits(soon.getMinutes())}`
+      : '23:59'
+
   const needsAnswer = todaysUsual.filter(
-    (journey) => journey.startTime !== null && journey.startTime <= nowTime,
+    (journey) => journey.startTime !== null && journey.startTime <= dueTime,
   )
   const laterToday = todaysUsual.filter(
-    (journey) => journey.startTime === null || journey.startTime > nowTime,
+    (journey) => journey.startTime === null || journey.startTime > dueTime,
   )
 
   const plannedNeeds = plannedToday.filter(
-    (journey) => journey.startTime !== null && journey.startTime <= nowTime,
+    (journey) => journey.startTime !== null && journey.startTime <= dueTime,
   )
   const plannedLater = plannedToday.filter(
-    (journey) => journey.startTime === null || journey.startTime > nowTime,
+    (journey) => journey.startTime === null || journey.startTime > dueTime,
   )
 
   const travelled = recorded.filter((journey) => journey.source !== 'skipped')
@@ -392,12 +402,12 @@ export default function TodayPage() {
               body="Check your connection and try again. Nothing you saved is lost."
             />
             <div>
-              <Button variant="secondary" size="small" onClick={retry}>
+              <Button variant="secondary" onClick={retry}>
                 Try again
               </Button>
             </div>
             <p className="today__note">
-              Add journey stays open, but saving needs the journal to be reachable again.
+              Add journey stays available; a new journey is saved once the journal is reachable again.
             </p>
           </div>
         )}
@@ -418,15 +428,15 @@ export default function TodayPage() {
 
         {!unreachable && !loading && (
           <>
-        <MissingDaysBanner dates={missingDays} />
-
         {upcomingTotal > 0 && (
           <Link className="today__upcoming" to="/upcoming">
-            <img src={clockIcon} alt="" width={20} height={20} />
+            <img src={calendarIcon} alt="" width={20} height={20} />
             <span>Upcoming journeys · {upcomingTotal} scheduled</span>
             <img src={chevronRight} alt="" width={6} height={11} />
           </Link>
         )}
+
+        <MissingDaysBanner dates={missingDays} />
 
         {dayFailed && (
           <Banner title="Couldn’t save your day" body="Check your connection and try again." />
@@ -522,7 +532,7 @@ export default function TodayPage() {
                 Later today · {laterToday.length + plannedLater.length}
               </h2>
               <span className="today__now">
-                <img src={clockIcon} alt="" width={16} height={16} />
+                <img src={clockIcon} alt="" width={14} height={14} />
                 Now {nowTime}
               </span>
             </div>
@@ -542,8 +552,8 @@ export default function TodayPage() {
         {!firstUse && showNotRecorded && laterToday.length > 0 && journeys !== null && (
           <section className="today__waiting" aria-label="Nothing recorded yet">
             <p className="today__note">
-              Nothing recorded yet today. A usual journey asks how it went once its usual arrival
-              time has passed.
+              Nothing recorded yet today. A usual journey asks how it went from one hour before it
+              starts.
             </p>
             <button
               type="button"
@@ -563,17 +573,19 @@ export default function TodayPage() {
 
         {travelled.length > 0 ? (
           <section className="today__section" aria-labelledby="recorded-today">
-            <div className="today__section-head">
-              <h2 className="today__section-label" id="recorded-today">
-                Recorded · {travelled.length}
-                {recordedKm > 0 && ` · ${formatKm(recordedKm)}`}
-              </h2>
-              {countedKm > 0 && (
-                <span className="today__co2">
-                  {notIncluded > 0 ? 'at least' : 'about'} {formatKg(countedGrams)} CO₂e
-                </span>
-              )}
-            </div>
+            <div className="today__total">
+              <div className="today__section-head">
+                <h2 className="today__section-label" id="recorded-today">
+                  Recorded · {travelled.length}
+                  {recordedKm > 0 && ` · ${formatKm(recordedKm)}`}
+                </h2>
+                {countedKm > 0 && (
+                  <span className="today__co2">
+                    {notIncluded > 0 ? 'at least' : 'about'} {formatKg(countedGrams)} CO₂e
+                  </span>
+                )}
+              
+             </div> 
             {countedKm > 0 && carGrams(countedKm) >= MIN_CAR_REFERENCE_GRAMS && (
               <EmissionsCard
                 percentLower={percentLower}
@@ -581,6 +593,7 @@ export default function TodayPage() {
                 onInfo={() => setShowCarSheet(true)}
               />
             )}
+            </div>
             <ul className="today__recorded">
               {travelled.map((journey) => (
                 <li key={journey._id}>
@@ -588,17 +601,21 @@ export default function TodayPage() {
                 </li>
               ))}
             </ul>
+            
             <Link className="today__source" to="/emissions">
               <span
                 className="today__source-icon"
                 aria-hidden="true"
                 style={{ maskImage: `url("${infoIcon}")`, WebkitMaskImage: `url("${infoIcon}")` }}
               />
+              <span className="today__source-text">
               {notIncluded > 0
                 ? `${notIncluded === 1 ? '1 journey' : `${notIncluded} journeys`} without a distance ${
                     notIncluded === 1 ? 'isn’t' : 'aren’t'
                   } included · How we calculate emissions`
                 : `Estimated · ${EMISSION_SOURCE} · How we calculate emissions`}
+              </span>
+              <img src={chevronRight} alt="" width={6} height={11} />
             </Link>
           </section>
         ) : null}
