@@ -5,12 +5,17 @@ import '@fontsource-variable/geist'
 import './index.css'
 import App from './App.tsx'
 import SplashGate from './components/splash/SplashGate'
+import ErrorBoundary from './components/ErrorBoundary'
+import SessionDialog from './components/SessionDialog'
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
     <BrowserRouter>
       <SplashGate>
-        <App />
+        <ErrorBoundary>
+          <App />
+          <SessionDialog />
+        </ErrorBoundary>
       </SplashGate>
     </BrowserRouter>
   </StrictMode>,

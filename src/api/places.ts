@@ -1,3 +1,5 @@
+import { apiFetch } from './session'
+
 export type PlaceKind = 'home' | 'work' | 'study' | 'other'
 
 export type Place = {
@@ -15,7 +17,7 @@ export type ListPlacesResult =
 
 export async function listPlaces(): Promise<ListPlacesResult> {
   try {
-    const response = await fetch('/api/places', { credentials: 'same-origin' })
+    const response = await apiFetch('/api/places', { credentials: 'same-origin' })
     if (response.status === 401) return { status: 'logged-out' }
     if (!response.ok) return { status: 'unreachable' }
     const data = (await response.json()) as { places: Place[] }
@@ -39,7 +41,7 @@ export type CreatePlaceResult =
 
 export async function createPlace(place: NewPlace): Promise<CreatePlaceResult> {
   try {
-    const response = await fetch('/api/places', {
+    const response = await apiFetch('/api/places', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       credentials: 'same-origin',
@@ -57,7 +59,7 @@ export async function createPlace(place: NewPlace): Promise<CreatePlaceResult> {
 
 export async function updatePlace(id: string, place: NewPlace): Promise<CreatePlaceResult> {
   try {
-    const response = await fetch(`/api/places/${encodeURIComponent(id)}`, {
+    const response = await apiFetch(`/api/places/${encodeURIComponent(id)}`, {
       method: 'PUT',
       headers: { 'Content-Type': 'application/json' },
       credentials: 'same-origin',
@@ -77,7 +79,7 @@ export type DeletePlaceResult = 'ok' | 'in-use' | 'not-found' | 'logged-out' | '
 
 export async function deletePlace(id: string): Promise<DeletePlaceResult> {
   try {
-    const response = await fetch(`/api/places/${encodeURIComponent(id)}`, {
+    const response = await apiFetch(`/api/places/${encodeURIComponent(id)}`, {
       method: 'DELETE',
       credentials: 'same-origin',
     })

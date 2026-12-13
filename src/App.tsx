@@ -17,6 +17,7 @@ import UsualJourneyPage from './pages/UsualJourneyPage'
 import WelcomePage from './pages/WelcomePage'
 import MyPlacesPage from './pages/MyPlacesPage'
 import UpcomingPage from './pages/UpcomingPage'
+import ProblemScreen from './components/ProblemScreen'
 
 export default function App() {
   return (
@@ -40,6 +41,15 @@ export default function App() {
       <Route path="/me" element={<SignedInPage title="Me" />} />
       <Route path="/emissions" element={<EmissionsInfoPage />} />
       <Route path="/methods" element={<MethodsPage />} />
+      <Route
+        path="*"
+        element={
+          <ProblemScreen
+            title="This page doesn’t exist"
+            body="The link may be old or mistyped. Your journal is safe."
+          />
+        }
+      />
       
     </Routes>
   )

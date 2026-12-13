@@ -1,10 +1,12 @@
+import { apiFetch } from './session'
+
 export type LogInResult = 'ok' | 'wrong-credentials' | 'unreachable'
 export type RegisterResult = 'ok' | 'email-in-use' | 'invalid' | 'unreachable'
 export type User = { id: string; email: string; createdAt?: string }
 
 async function send(path: string, method: 'GET' | 'POST', body?: unknown): Promise<Response | null> {
   try {
-    return await fetch(`/api/auth${path}`, {
+    return await apiFetch(`/api/auth${path}`, {
       method,
       headers: body ? { 'Content-Type': 'application/json' } : undefined,
       credentials: 'same-origin',

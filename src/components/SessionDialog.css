@@ -1,0 +1,31 @@
+.session-dialog {
+  width: calc(100% - 48px);
+  max-width: 342px;
+  margin: auto;
+  padding: var(--moves-space-2xl);
+  border: 0;
+  border-radius: 24px;
+  background: var(--moves-color-bg-surface);
+  color: var(--moves-color-text-primary);
+  box-shadow: 0 16px 40px rgb(17 22 31 / 0.18);
+}
+
+.session-dialog::backdrop {
+  background: rgb(34 39 43 / 0.45);
+  backdrop-filter: blur(2.5px);
+}
+
+.session-dialog__title {
+  margin: 0;
+  font-size: 20px;
+  font-weight: 600;
+  line-height: 26px;
+  letter-spacing: -0.2px;
+}
+
+.session-dialog__body {
+  margin: var(--moves-space-lg) 0;
+  font-size: 14px;
+  line-height: 20px;
+  color: var(--moves-color-text-secondary);
+}
