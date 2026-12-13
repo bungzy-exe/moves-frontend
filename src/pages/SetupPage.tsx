@@ -17,6 +17,7 @@ import TimeField from '../components/TimeField'
 import { DAYS,  modeInfo, type Day } from '../data/modes'
 import './SetupPage.css'
 import { formatKg, legGrams } from '../data/emissions'
+import { PURPOSES } from '../data/purposes'
 
 type FieldErrors = { from?: string; to?: string; mode?: string }
 
@@ -42,6 +43,7 @@ export default function SetupPage() {
   const [startTime, setStartTime] = useState('')
   const [days, setDays] = useState<Day[]>([])
   const [legs, setLegs] = useState<Leg[]>([])
+  const [purposes, setPurposes] = useState<string[]>([])
   const [sheet, setSheet] = useState<SheetState>({ kind: 'closed' })
   const [errors, setErrors] = useState<FieldErrors>({})
   const [unreachable, setUnreachable] = useState(false)
@@ -109,6 +111,12 @@ export default function SetupPage() {
     setDays(days.includes(day) ? days.filter((item) => item !== day) : [...days, day])
   }
 
+  function togglePurpose(purpose: string) {
+    setPurposes((current) =>
+      current.includes(purpose) ? current.filter((item) => item !== purpose) : [...current, purpose],
+    )
+  }
+
   function handleSheetDone(values: LegValues) {
     if (sheet.kind === 'add') {
       setLegs([...legs, { key: nextKey++, ...values }])
@@ -163,6 +171,7 @@ export default function SetupPage() {
       to: to.place,
       startTime: startTime || null,
       days: DAYS.map((day) => day.id).filter((day) => days.includes(day)),
+      purposes,
       legs: legs.map((leg) => ({
         mode: leg.mode,
         fromName: legFrom(leg),
@@ -303,7 +312,21 @@ export default function SetupPage() {
               </Button>
             </div>
           </fieldset>
+          <fieldset className="setup__group">
+            <legend className="setup__group-label">What is it for? (optional)</legend>
+            <div className="setup__chips">
+              {PURPOSES.map((purpose) => (
+                <Chip
+                  key={purpose}
+                  label={purpose}
+                  selected={purposes.includes(purpose)}
+                  onClick={() => togglePurpose(purpose)}
+                />
+              ))}
+            </div>
+          </fieldset>
         </div>
+
 
         <div className="setup__actions">
           <Button type="submit">{saving ? 'Saving…' : 'Save and finish'}</Button>

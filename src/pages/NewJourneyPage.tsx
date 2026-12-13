@@ -32,6 +32,7 @@ import { DAYS, modeInfo, type Day } from '../data/modes'
 import { isPastDateKey } from '../data/days'
 import type { Point } from '../api/routing'
 import { REASONS } from '../data/reasons'
+import { PURPOSES } from '../data/purposes'
 import ReasonNoteSheet from '../components/ReasonNoteSheet'
 import './NewJourneyPage.css'
 
@@ -47,6 +48,7 @@ type EditorDraft = {
   from: PickedPlace | null
   to: PickedPlace | null
   legs: JourneyLeg[]
+  purposes: string[]
   reasons: string[]
   reasonNote?: string
 }
@@ -126,6 +128,7 @@ export default function NewJourneyPage() {
   const [to, setTo] = useState<PickedPlace | null>(restored?.to ?? null)
   const [picking, setPicking] = useState<'from' | 'to' | null>(null)
   const [legs, setLegs] = useState<JourneyLeg[]>(restored?.legs ?? [])
+  const [purposes, setPurposes] = useState<string[]>(restored?.purposes ?? [])
   const [reasons, setReasons] = useState<string[]>(restored?.reasons ?? [])
   const [reasonNote, setReasonNote] = useState(restored?.reasonNote ?? '')
   const [noteOpen, setNoteOpen] = useState(false)
@@ -167,7 +170,7 @@ export default function NewJourneyPage() {
   }
 
   function goToLogin() {
-    saveDraft<EditorDraft>(draftPath, { date, startTime, repeat, repeatDays, from, to, legs, reasons, reasonNote })
+    saveDraft<EditorDraft>(draftPath, { date, startTime, repeat, repeatDays, from, to, legs, purposes, reasons, reasonNote })
     navigate('/login', { state: { returnTo: draftPath } })
   }
 
@@ -215,6 +218,7 @@ export default function NewJourneyPage() {
         carType: leg.mode === 'car' ? (leg.carType ?? 'combustion') : null,
         people: leg.mode === 'car' ? (leg.people ?? 1) : null,
       })),
+      purposes,
       reasons,
       reasonNote,
     }
@@ -261,7 +265,7 @@ export default function NewJourneyPage() {
       return
     }
     if (result.status === 'logged-out') {
-      saveDraft<EditorDraft>(draftPath, { date, startTime, repeat, repeatDays, from, to, legs, reasons, reasonNote })
+      saveDraft<EditorDraft>(draftPath, { date, startTime, repeat, repeatDays, from, to, legs, purposes, reasons, reasonNote })
       setSessionEnded(true)
       window.scrollTo({ top: 0 })
       return
@@ -333,6 +337,13 @@ export default function NewJourneyPage() {
     return undefined
   }
 
+  function togglePurpose(purpose: string) {
+    setPurposes((current) =>
+      current.includes(purpose) ? current.filter((item) => item !== purpose) : [...current, purpose],
+    )
+    setEdited(true)
+  }
+  
   function toggleReason(reason: string) {
     const selected = reasons.includes(reason)
     setReasons((current) =>
@@ -409,6 +420,7 @@ export default function NewJourneyPage() {
       const single = usual.legs.length === 1
       setFrom({ name: fromName, place: { placeId: usual.fromPlaceId._id } })
       setTo({ name: toName, place: { placeId: usual.toPlaceId._id } })
+      setPurposes(usual.purposes ?? [])
       if (usual.startTime) setStartTime(usual.startTime)
       setLegs(
         usual.legs.map((leg) => ({
@@ -452,6 +464,7 @@ export default function NewJourneyPage() {
       setStartTime(journey.startTime ?? '')
       setFrom({ name: journey.fromName, place: toPlace(journey.fromPlaceId, journey.fromName) })
       setTo({ name: journey.toName, place: toPlace(journey.toPlaceId, journey.toName) })
+      setPurposes(journey.purposes ?? [])
       setReasons(journey.reasons)
       setReasonNote(journey.reasonNote ?? '')
       setLegs(
@@ -711,6 +724,22 @@ export default function NewJourneyPage() {
           note={estimateNote()}
         />
 
+        <section className="new-journey__section" aria-labelledby="journey-purpose">
+          <h2 id="journey-purpose" className="new-journey__section-label">
+            What is it for? (optional)
+          </h2>
+          <div className="new-journey__reasons">
+            {PURPOSES.map((purpose) => (
+              <Chip
+                key={purpose}
+                label={purpose}
+                selected={purposes.includes(purpose)}
+                onClick={() => togglePurpose(purpose)}
+              />
+            ))}
+          </div>
+        </section>
+        
         <section className="new-journey__section" aria-labelledby="journey-reasons">
           <h2 id="journey-reasons" className="new-journey__section-label">
             Why this way? (optional)
