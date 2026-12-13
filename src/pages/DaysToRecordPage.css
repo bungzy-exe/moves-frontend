@@ -213,3 +213,19 @@
   background: var(--moves-color-tab-active-bg);
   color: var(--moves-color-action-primary-fg);
 }
+
+.days-to-record__content--days {
+  gap: var(--moves-space-md);
+}
+
+.days-to-record__content--days .days-to-record__count {
+  font-size: 12px;
+  line-height: 16px;
+}
+
+.days-to-record__content--days .days-to-record__note {
+  font-size: 13px;
+  font-weight: 500;
+  line-height: 17px;
+  color: var(--moves-color-text-primary);
+}
